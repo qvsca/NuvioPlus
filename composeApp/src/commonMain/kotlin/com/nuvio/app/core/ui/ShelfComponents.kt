@@ -1,6 +1,9 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +75,8 @@ fun <T> NuvioShelfSection(
     key: ((T) -> Any)? = null,
     animatePlacement: Boolean = false,
     state: LazyListState = rememberLazyListState(),
+    /** Large feature cards settle one at a time instead of coasting freely. */
+    snapToItems: Boolean = false,
     itemContent: @Composable (T) -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -94,6 +100,7 @@ fun <T> NuvioShelfSection(
             state = state,
             contentPadding = rowContentPadding.withVerticalBar(),
             horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+            flingBehavior = if (snapToItems) rememberSnapFlingBehavior(state) else ScrollableDefaults.flingBehavior(),
         ) {
             if (key != null) {
                 items(
@@ -154,6 +161,7 @@ fun NuvioPosterCard(
                 .aspectRatio(shape.aspectRatio)
                 .clip(cardShape)
                 .background(tokens.colors.surface)
+                .border(1.dp, Color.White.copy(alpha = 0.06f), cardShape)
                 .nuvioCardDepth(
                     shape = cardShape,
                     surface = NuvioCardDepthSurface.Posters,
@@ -249,14 +257,14 @@ fun NuvioPosterCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = tokens.colors.textPrimary,
+                color = tokens.colors.textPrimary.copy(alpha = 0.92f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!detailLine.isNullOrBlank()) {
                 Text(
                     text = detailLine,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
                     color = tokens.colors.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -284,7 +292,7 @@ private fun NuvioShelfSectionHeader(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(tokens.spacing.controlGap),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 text = title,
@@ -317,24 +325,24 @@ private fun NuvioViewAllPill(
     modifier: Modifier = Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
-    val actionSize = if (size == NuvioViewAllPillSize.Compact) NuvioTokens.Space.s32 else NuvioTokens.Space.s40
     val iconSize = if (size == NuvioViewAllPillSize.Compact) NuvioTokens.Icon.sm else tokens.icons.md
-    val viewAllText = stringResource(Res.string.home_view_all)
-
-    Box(
+    Row(
         modifier = modifier
-            .size(actionSize)
-            .background(
-                color = tokens.colors.surface,
-                shape = RoundedCornerShape(NuvioTokens.Radius.xl),
-            )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        contentAlignment = Alignment.Center,
+            .clip(tokens.shapes.chip)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(start = NuvioTokens.Space.s10, end = NuvioTokens.Space.s4, top = NuvioTokens.Space.s6, bottom = NuvioTokens.Space.s6),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            text = stringResource(Res.string.home_view_all),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
+            color = tokens.colors.textSecondary,
+            maxLines = 1,
+        )
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = viewAllText,
-            tint = tokens.colors.textMuted,
+            contentDescription = null,
+            tint = tokens.colors.textSecondary,
             modifier = Modifier.size(iconSize),
         )
     }

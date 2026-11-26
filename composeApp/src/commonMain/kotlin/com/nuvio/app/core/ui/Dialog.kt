@@ -1,6 +1,9 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,14 +29,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 enum class DialogButtonStyle {
@@ -53,9 +60,21 @@ fun DialogSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    val entrance = remember { Animatable(0f) }
+    LaunchedEffect(entrance) {
+        entrance.animateTo(1f, tween(tokens.motion.sheetEnterMillis, easing = tokens.motion.emphasized))
+    }
     BasicAlertDialog(onDismissRequest = onDismissRequest, properties = properties) {
         Surface(
             modifier = modifier
+                .graphicsLayer {
+                    val progress = entrance.value
+                    alpha = progress
+                    val scale = 0.94f + 0.06f * progress
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = (1f - progress) * 12.dp.toPx()
+                }
                 .fillMaxWidth()
                 .widthIn(max = tokens.components.dialogMaxWidth),
             shape = tokens.shapes.dialog,
@@ -64,7 +83,9 @@ fun DialogSurface(
             border = BorderStroke(tokens.borders.thin, SurfaceEdge),
         ) {
             Column(
-                modifier = Modifier.padding(tokens.spacing.dialogPadding),
+                modifier = Modifier
+                    .background(NuvioPanel.Tone)
+                    .padding(tokens.spacing.dialogPadding),
                 verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap),
             ) {
                 if (title != null) {
@@ -138,9 +159,13 @@ fun DialogButton(
         DialogButtonStyle.Destructive -> tokens.colors.danger
     }
     val contentColor = if (style == DialogButtonStyle.Secondary) tokens.colors.textPrimary else tokens.colors.onAccent
+    val interactionSource = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = NuvioTokens.Space.s48),
+        modifier = modifier
+            .nuvioPressScale(interactionSource)
+            .heightIn(min = NuvioTokens.Space.s48),
+        interactionSource = interactionSource,
         enabled = enabled && !loading,
         shape = tokens.shapes.button,
         colors = ButtonDefaults.buttonColors(

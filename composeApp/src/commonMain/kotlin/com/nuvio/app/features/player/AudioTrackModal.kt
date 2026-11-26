@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,7 +114,9 @@ fun AudioTrackModal(
 
             val tracksColumn: @Composable (Modifier) -> Unit = { columnModifier ->
                 Column(
-                    modifier = columnModifier,
+                    modifier = columnModifier
+                        .nuvioPanel(RoundedCornerShape(22.dp), fill = NuvioPanel.Raised)
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
                     AudioTracksHeader()

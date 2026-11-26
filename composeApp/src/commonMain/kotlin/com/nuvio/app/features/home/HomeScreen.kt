@@ -56,6 +56,8 @@ import com.nuvio.app.features.home.components.HomeContinueWatchingSection
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.components.HomeHeroReservedSpace
 import com.nuvio.app.features.home.components.HomeHeroSection
+import com.nuvio.app.core.ui.NuvioEntranceRegistry
+import com.nuvio.app.core.ui.nuvioEntrance
 import com.nuvio.app.features.home.components.HomeSkeletonHero
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.HomeContinueWatchingSectionBottomPadding
@@ -113,12 +115,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
-import com.nuvio.app.features.home.components.continueWatchingHeroViewportReserveHeight
 import com.nuvio.app.features.home.components.homeSectionHorizontalPaddingForWidth
 import com.nuvio.app.features.home.components.rememberContinueWatchingLayout
 import kotlinx.coroutines.CancellationException
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+
+// Process-wide so rows stagger in once on first load, not on every tab return or rotation.
+private val HomeRowEntrances = NuvioEntranceRegistry()
 
 @Composable
 fun HomeScreen(
@@ -958,36 +962,6 @@ fun HomeScreen(
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
-        val nativeBottomNavigationOverlayHeight =
-            if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
-                nuvioSafeBottomPadding()
-            } else {
-                0.dp
-            }
-        val mobileHeroBelowSectionHeightHint = remember(
-            maxWidth.value,
-            continueWatchingPreferences.isVisible,
-            continueWatchingPreferences.style,
-            hasContinueWatchingRows,
-            continueWatchingLayout,
-            posterCardStyle.widthDp,
-            nativeBottomNavigationOverlayHeight,
-        ) {
-            if (
-                maxWidth.value < 600f &&
-                continueWatchingPreferences.isVisible &&
-                hasContinueWatchingRows
-            ) {
-                continueWatchingHeroViewportReserveHeight(
-                    style = continueWatchingPreferences.style,
-                    layout = continueWatchingLayout,
-                    basePosterWidthDp = posterCardStyle.widthDp,
-                ) + nativeBottomNavigationOverlayHeight
-            } else {
-                null
-            }
-        }
-
         val heroStretchState = rememberHeroStretchState(homeListState)
         val heroStretchModifier = if (showHeroSlot) {
             Modifier.nestedScroll(heroStretchState.nestedScrollConnection)
@@ -1014,14 +988,12 @@ fun HomeScreen(
                             isLoading -> HomeSkeletonHero(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
-                                mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                             )
 
                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
                                 items = homeHeroState.items,
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
-                                mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                                 listState = homeListState,
                                 stretchPx = { heroStretchState.stretchPx },
                                 showImdbRating = homeHeroState.showImdbRating,
@@ -1032,7 +1004,6 @@ fun HomeScreen(
                             else -> HomeHeroReservedSpace(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
-                                mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                             )
                         }
                     }
@@ -1171,7 +1142,7 @@ fun HomeScreen(
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                     )
 
-                    keyedEnabledHomeItems.forEach { keyedSettingsItem ->
+                    keyedEnabledHomeItems.forEachIndexed { rowIndex, keyedSettingsItem ->
                         val settingsItem = keyedSettingsItem.value
                         if (settingsItem.isCollection) {
                             val collection = collectionsMap[settingsItem.key]
@@ -1179,7 +1150,9 @@ fun HomeScreen(
                                 item(key = keyedSettingsItem.lazyKey, contentType = "collection") {
                                     HomeCollectionRowSection(
                                         collection = collection,
-                                        modifier = Modifier.padding(bottom = 12.dp),
+                                        modifier = Modifier
+                                            .padding(bottom = 12.dp)
+                                            .nuvioEntrance(HomeRowEntrances, keyedSettingsItem.lazyKey, rowIndex),
                                         sectionPadding = homeSectionPadding,
                                         animateGifs = animateCollectionGifs,
                                         onFolderClick = onFolderClick,
@@ -1193,7 +1166,9 @@ fun HomeScreen(
                                     HomeCatalogRowSection(
                                         section = section,
                                         entries = section.items.take(HOME_CATALOG_PREVIEW_LIMIT),
-                                        modifier = Modifier.padding(bottom = 12.dp),
+                                        modifier = Modifier
+                                            .padding(bottom = 12.dp)
+                                            .nuvioEntrance(HomeRowEntrances, keyedSettingsItem.lazyKey, rowIndex),
                                         sectionPadding = homeSectionPadding,
                                         onViewAllClick = if (section.canOpenCatalog(HOME_CATALOG_PREVIEW_LIMIT)) {
                                             onCatalogClick?.let { { it(section) } }
@@ -1204,6 +1179,8 @@ fun HomeScreen(
                                         fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
                                         onPosterClick = onPosterClick,
                                         onPosterLongClick = onPosterLongClick,
+                                        // Rhythm: a cinematic feature row opens the page and returns every third row.
+                                        featured = rowIndex % 3 == 0,
                                     )
                                 }
                             }

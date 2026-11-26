@@ -545,7 +545,7 @@ private fun PopupAddProfileBubble(
                 .size(tokens.components.avatarSize)
                 .clip(tokens.shapes.avatar)
                 .background(tokens.colors.surfaceCard)
-                .border(tokens.borders.thin + NuvioTokens.Space.hairline, tokens.colors.borderDefault.copy(alpha = tokens.opacity.medium), tokens.shapes.avatar),
+                .border(tokens.borders.thin + NuvioTokens.Space.hairline, tokens.colors.borderDefault, tokens.shapes.avatar),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

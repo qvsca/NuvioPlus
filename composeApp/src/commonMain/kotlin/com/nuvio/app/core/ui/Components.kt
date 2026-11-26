@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -8,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -124,9 +126,12 @@ fun NuvioSurfaceCard(
         shape = tokens.shapes.card,
         tonalElevation = tonalElevation.dp,
         shadowElevation = tokens.elevation.flat,
+        border = BorderStroke(tokens.borders.thin, SurfaceEdge),
     ) {
         Column(
-            modifier = Modifier.padding(tokens.spacing.cardPadding),
+            modifier = Modifier
+                .background(NuvioPanel.Tone)
+                .padding(tokens.spacing.cardPadding),
             content = content,
         )
     }
@@ -309,11 +314,14 @@ fun NuvioPrimaryButton(
     onClick: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
+    val interactionSource = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         modifier = modifier
+            .nuvioPressScale(interactionSource)
             .fillMaxWidth()
             .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
+        interactionSource = interactionSource,
         enabled = enabled,
         shape = tokens.shapes.button,
         colors = ButtonDefaults.buttonColors(
@@ -343,8 +351,9 @@ fun NuvioInputField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.nuvio.shapes.compactCard,
+    shape: Shape = MaterialTheme.nuvio.shapes.chip,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    leadingContent: (@Composable (() -> Unit))? = null,
     trailingContent: (@Composable (() -> Unit))? = null,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -362,6 +371,7 @@ fun NuvioInputField(
             )
         },
         textStyle = textStyle.copy(color = tokens.colors.textPrimary),
+        leadingIcon = leadingContent,
         trailingIcon = trailingContent,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = tokens.colors.borderFocus,

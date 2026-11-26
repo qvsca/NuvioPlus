@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -23,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
@@ -35,11 +38,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.nuvio.app.core.ui.glass.GlassBarSurface
 import com.nuvio.app.core.ui.jelly.JellyMotion
 import com.nuvio.app.core.ui.jelly.JellyTabRow
 import com.nuvio.app.core.ui.jelly.JellyTabTargets
-import com.nuvio.app.core.ui.jelly.drawJellyGlow
 import com.nuvio.app.core.ui.jelly.drawJellyPill
 import com.nuvio.app.core.ui.jelly.jellyPillPath
 import dev.chrisbanes.haze.HazeState
@@ -68,7 +69,8 @@ internal actual fun FloatingNavigationBar(
     )
     val tokens = MaterialTheme.nuvio
     val accentColor = tokens.colors.accent
-    val selectedSurface = accentColor.copy(alpha = NuvioTokens.Opacity.selected)
+    // Nuvio+ dock: a solid accent capsule rides the jelly physics; no coloured glow.
+    val selectedSurface = accentColor
     val labelFraction by animateFloatAsState(
         targetValue = scrollState?.labelVisibility ?: 1f,
         animationSpec = tween(NuvioTokens.Motion.sheetEnterMillis, easing = NuvioTokens.Motion.standard),
@@ -108,7 +110,7 @@ internal actual fun FloatingNavigationBar(
     ) {
         Box(
             modifier = Modifier
-                .widthIn(max = 400.dp)
+                .widthIn(max = 380.dp)
                 .fillMaxWidth()
                 .height(trackHeight)
                 .onSizeChanged {
@@ -148,12 +150,15 @@ internal actual fun FloatingNavigationBar(
                         Box(
                             Modifier.matchParentSize()
                                 .clip(RoundedCornerShape(50))
-                                .drawWithContent {
-                                    drawContent()
-                                    drawJellyGlow(motion.frame, accentColor.copy(alpha = accentColor.alpha * glowStrength))
-                                },
+                                .drawWithContent { drawContent() },
                         ) {
-                            GlassBarSurface(hazeState, Modifier.matchParentSize(), glowStrength)
+                            // Opaque charcoal dock with a thin edge: the jelly capsule needs no glass behind it.
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(NuvioPanel.Fill)
+                                    .border(1.dp, NuvioPanel.Edge, RoundedCornerShape(50)),
+                            )
                         }
                         Box(
                             Modifier.matchParentSize().drawWithContent {
@@ -177,7 +182,7 @@ internal actual fun FloatingNavigationBar(
                                             motion.frame,
                                             items.size,
                                             selectedSurface,
-                                            accentColor.copy(alpha = accentColor.alpha * glowStrength),
+                                            Color.Transparent,
                                         ) { drawContent() }
                                     },
                             ) {

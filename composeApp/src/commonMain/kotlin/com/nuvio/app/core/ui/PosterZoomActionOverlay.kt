@@ -254,15 +254,8 @@ fun NuvioPosterZoomActionOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeEffect(state = hazeState) {
-                    blurRadius = 36.dp
-                    inputScale = HazeInputScale.Auto
-                    noiseFactor = 0f
-                    blurredEdgeTreatment = BlurredEdgeTreatment.Rectangle
-                    clipToAreasBounds = false
-                    expandLayerBounds = true
-                    alpha = scrim.value.coerceIn(0f, 1f)
-                },
+                // A deep charcoal dim focuses the lifted poster; no backdrop blur.
+                .drawBehind { drawRect(Color(0xFF0B0C0F), alpha = 0.82f * scrim.value.coerceIn(0f, 1f)) },
         )
         Box(
             modifier = Modifier

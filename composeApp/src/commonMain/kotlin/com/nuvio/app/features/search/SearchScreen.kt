@@ -1,5 +1,12 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.core.ui.nuvioSafeBottomPadding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +25,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -265,33 +274,7 @@ fun SearchScreen(
                         title = headerTitle,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
-                    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                        NuvioInputField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = stringResource(Res.string.compose_search_placeholder),
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-                            shape = RoundedCornerShape(NuvioTokens.Radius.xl),
-                            modifier = Modifier
-                                .focusRequester(focusRequester)
-                                .onFocusChanged { isSearchFocused = it.isFocused },
-                            trailingContent = if (query.isNotBlank()) {
-                                {
-                                    IconButton(onClick = { query = "" }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = stringResource(Res.string.compose_search_clear),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(14.dp))
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
@@ -400,7 +383,19 @@ fun SearchScreen(
                     }
                 }
             }
+            // Keeps the last row clear of the floating search bar.
+            item(key = "search_bar_clearance") {
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(SearchBarClearance))
+            }
         }
+
+        SearchBottomBar(
+            query = query,
+            onQueryChange = { query = it },
+            focusRequester = focusRequester,
+            onFocusChanged = { isSearchFocused = it },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -477,7 +472,7 @@ private fun SearchRecentSection(
     ) {
         Text(
             text = stringResource(Res.string.compose_search_recent_searches),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -509,9 +504,15 @@ internal fun SearchRecentRow(
                 shape = RoundedCornerShape(16.dp),
             )
             .padding(start = 2.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(
+            imageVector = Icons.Rounded.History,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
         Text(
             text = query,
             modifier = Modifier.weight(1f),
@@ -527,5 +528,61 @@ internal fun SearchRecentRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+private val SearchBarClearance = 84.dp
+
+/**
+ * Nuvio+ search lives at the bottom, under the thumb: a floating capsule that rests just above the
+ * dock and rides up on top of the keyboard while typing.
+ */
+@Composable
+private fun SearchBottomBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    focusRequester: FocusRequester,
+    onFocusChanged: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val restingBottom = nuvioSafeBottomPadding(12.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = maxOf(restingBottom, imeBottom + 12.dp))
+            .shadow(18.dp, RoundedCornerShape(NuvioTokens.Radius.full), ambientColor = Color.Black, spotColor = Color.Black),
+    ) {
+        NuvioInputField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = stringResource(Res.string.compose_search_placeholder),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+            shape = RoundedCornerShape(NuvioTokens.Radius.full),
+            modifier = Modifier
+                .focusRequester(focusRequester)
+                .onFocusChanged { onFocusChanged(it.isFocused) },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            trailingContent = if (query.isNotBlank()) {
+                {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(Res.string.compose_search_clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        )
     }
 }

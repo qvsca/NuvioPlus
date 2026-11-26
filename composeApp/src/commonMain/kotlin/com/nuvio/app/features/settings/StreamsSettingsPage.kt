@@ -426,7 +426,7 @@ private fun BadgeUrlManagerDialog(
             enabled = !isImporting,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = tokens.colors.borderFocus.copy(alpha = tokens.opacity.strong),
-                unfocusedBorderColor = tokens.colors.borderDefault.copy(alpha = tokens.opacity.medium),
+                unfocusedBorderColor = tokens.colors.borderDefault,
                 focusedContainerColor = tokens.colors.surface,
                 unfocusedContainerColor = tokens.colors.surface,
                 disabledContainerColor = tokens.colors.surface,

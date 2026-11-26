@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.NuvioPanel
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -157,7 +159,8 @@ private fun CastItem(
                 .nuvioCardDepth(
                     shape = CircleShape,
                     surface = NuvioCardDepthSurface.Cast,
-                ),
+                )
+                .border(1.dp, NuvioPanel.Edge, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (person.photo != null) {
@@ -172,7 +175,6 @@ private fun CastItem(
                     text = person.name.initials(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
                 )
             }
         }

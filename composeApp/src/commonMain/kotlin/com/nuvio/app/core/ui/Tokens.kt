@@ -57,15 +57,15 @@ object NuvioTokens {
         val xxl = Space.s24
         val full = 999.dp
 
-        val card = xxl
+        val card = Space.s18
         val compactCard = lg
         val sheet = xxl
-        val dialog = Space.s28
-        val button = xl
+        val dialog = xxl
+        val button = full
         val chip = full
-        val poster = lg
+        val poster = Space.s10
         val avatar = full
-        val playerPanel = xxl
+        val playerPanel = Space.s28
     }
 
     object Border {
@@ -101,17 +101,17 @@ object NuvioTokens {
 
     object Motion {
         const val instantMillis = 0
-        const val fastMillis = 150
-        const val normalMillis = 220
-        const val sheetEnterMillis = 300
+        const val fastMillis = 160
+        const val normalMillis = 260
+        const val sheetEnterMillis = 360
         const val sheetExitMillis = 250
         const val slowMillis = 400
         const val cinematicMillis = 700
 
         val standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-        val emphasized: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+        val emphasized: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
         val decelerate: Easing = CubicBezierEasing(0f, 0f, 0f, 1f)
-        val accelerate: Easing = CubicBezierEasing(0.3f, 0f, 1f, 1f)
+        val accelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
     }
 
     object Icon {
@@ -131,36 +131,41 @@ object NuvioTokens {
         val bodyApp = 15.sp
         val bodyLg = 16.sp
         val titleSm = 18.sp
-        val headline = 26.sp
+        val titleSection = 19.sp
         val titleMd = 22.sp
+        val headline = 26.sp
         val titleLg = 28.sp
-        val displaySm = 32.sp
-        val pageDisplay = 38.sp
-        val displayMd = 48.sp
+        val pageDisplay = 32.sp
+        val displaySm = 40.sp
+        val displayMd = 54.sp
     }
 
     object LineHeight {
         val labelXs = 14.sp
-        val labelSm = 15.sp
+        val labelSm = 16.sp
         val bodySm = 18.sp
         val bodyMd = 20.sp
         val bodyApp = 22.sp
         val bodyLg = 22.sp
-        val titleSm = 22.sp
+        val titleSm = 24.sp
+        val titleSection = 24.sp
         val materialTitleLarge = 24.sp
-        val headline = 30.sp
-        val titleMd = 26.sp
-        val titleLg = 32.sp
-        val displaySm = 36.sp
-        val pageDisplay = 42.sp
-        val displayMd = 52.sp
+        val titleMd = 28.sp
+        val headline = 32.sp
+        val titleLg = 34.sp
+        val pageDisplay = 38.sp
+        val displaySm = 44.sp
+        val displayMd = 58.sp
     }
 
     object LetterSpacing {
         val none = 0.sp
-        val pageDisplay = (-1.2).sp
-        val headline = (-0.8).sp
-        val label = 0.8.sp
+        val pageDisplay = (-0.8).sp
+        val titleCard = (-1.2).sp
+        val titleCardLarge = (-1.8).sp
+        val headline = (-0.4).sp
+        val title = (-0.2).sp
+        val label = 0.2.sp
     }
 
     object Breakpoint {
@@ -371,15 +376,15 @@ internal fun defaultNuvioThemeTokens(
     colorScheme: ColorScheme?,
 ): NuvioThemeTokens {
     val background = if (amoled) Color.Black else palette.background
-    val textPrimary = Color(0xFFF5F7F8)
-    val textSecondary = Color(0xFFB8BEC5)
-    val textMuted = Color(0xFF969CA3)
+    val textPrimary = NuvioTone.Primary
+    val textSecondary = NuvioTone.Secondary
+    val textMuted = NuvioTone.Muted
     val surface = palette.backgroundElevated
     val surfaceCard = palette.backgroundCard
     val accent = palette.secondary
     val accentStrong = palette.secondaryVariant
-    val borderSubtle = Color(0xFF252A2A).copy(alpha = 0.55f)
-    val borderDefault = Color(0xFF252A2A)
+    val borderSubtle = NuvioTone.BorderSubtle
+    val borderDefault = NuvioTone.Border
     val overlayScrim = Color.Black.copy(alpha = NuvioTokens.Opacity.overlayMedium)
 
     return NuvioThemeTokens(
@@ -396,8 +401,8 @@ internal fun defaultNuvioThemeTokens(
             textPrimary = textPrimary,
             textSecondary = textSecondary,
             textMuted = textMuted,
-            textDisabled = textMuted.copy(alpha = NuvioTokens.Opacity.disabled),
-            textInverse = Color(0xFF111111),
+            textDisabled = NuvioTone.Disabled,
+            textInverse = NuvioTone.Inverse,
             accent = accent,
             accentStrong = accentStrong,
             onAccent = palette.onSecondary,
@@ -405,7 +410,7 @@ internal fun defaultNuvioThemeTokens(
             focusBackground = palette.focusBackground,
             borderSubtle = borderSubtle,
             borderDefault = borderDefault,
-            borderStrong = Color(0xFF3A4040),
+            borderStrong = NuvioTone.BorderStrong,
             borderFocus = palette.focusRing,
             borderSelected = accent.copy(alpha = NuvioTokens.Opacity.strong),
             success = Color(0xFF66BB6A),
@@ -418,11 +423,11 @@ internal fun defaultNuvioThemeTokens(
             overlayPressed = Color.White.copy(alpha = NuvioTokens.Opacity.pressed),
             overlaySelected = Color.White.copy(alpha = NuvioTokens.Opacity.selected),
             overlayDisabled = Color.Black.copy(alpha = NuvioTokens.Opacity.disabled),
-            shimmer = Color.White.copy(alpha = 0.10f),
-            skeleton = Color.White.copy(alpha = 0.06f),
-            playerControlsBackground = Color.Black.copy(alpha = 0.72f),
+            shimmer = NuvioTone.Primary.copy(alpha = 0.07f),
+            skeleton = NuvioTone.Primary.copy(alpha = 0.04f),
+            playerControlsBackground = Color(0xFF161519).copy(alpha = 0.92f),
             playerControlsForeground = Color.White,
-            playerTimelineTrack = Color.White.copy(alpha = 0.30f),
+            playerTimelineTrack = NuvioTone.Primary.copy(alpha = 0.22f),
             playerTimelineFill = accent,
             playerSubtitlePreview = Color.Black.copy(alpha = 0.55f),
             playerBuffering = accent,
@@ -432,7 +437,7 @@ internal fun defaultNuvioThemeTokens(
             screenHorizontal = NuvioTokens.Space.s16,
             screenTop = NuvioTokens.Space.s10,
             screenBottom = NuvioTokens.Space.s18,
-            sectionGap = NuvioTokens.Space.s24,
+            sectionGap = NuvioTokens.Space.s28,
             listGap = NuvioTokens.Space.s12,
             railGap = NuvioTokens.Space.s14,
             cardPadding = NuvioTokens.Space.s18,

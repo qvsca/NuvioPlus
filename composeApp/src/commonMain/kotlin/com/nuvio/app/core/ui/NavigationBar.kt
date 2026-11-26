@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -144,16 +146,9 @@ fun NuvioNavigationBar(
             .padding(horizontal = horizontalPadding)
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTokens.Radius.full))
-            .then(
-                if (hazeState != null) {
-                    Modifier.hazeEffect(state = hazeState) {
-                        blurRadius = 24.dp
-                    }
-                } else {
-                    Modifier
-                },
-            )
-            .background(Color(0xFF1C1C1E).copy(alpha = if (hazeState != null) 0.55f else 0.82f))
+            // Opaque charcoal dock with a thin cool-grey edge; no backdrop blur.
+            .background(NuvioPanel.Fill)
+            .border(NuvioTokens.Border.thin, SurfaceEdge, RoundedCornerShape(NuvioTokens.Radius.full))
 
         Box(modifier = pillModifier) {
             Row(
@@ -255,6 +250,7 @@ private class NuvioNavigationBarScopeImpl(
                 Icon(
                     modifier = Modifier
                         .size(iconSize)
+                        .navSelectionScale(selected)
                         .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                     imageVector = icon,
                     contentDescription = contentDescription,
@@ -304,6 +300,7 @@ private class NuvioNavigationBarScopeImpl(
                 Icon(
                     modifier = Modifier
                         .size(iconSize)
+                        .navSelectionScale(selected)
                         .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                     painter = painterResource(icon),
                     contentDescription = contentDescription,
@@ -349,13 +346,26 @@ private class NuvioNavigationBarScopeImpl(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (compactSize) {
-                    Box(Modifier.size(iconSize), contentAlignment = Alignment.Center) { content() }
+                    Box(Modifier.size(iconSize).navSelectionScale(selected), contentAlignment = Alignment.Center) { content() }
                 } else {
-                    content()
+                    Box(Modifier.navSelectionScale(selected), contentAlignment = Alignment.Center) { content() }
                 }
                 NavItemLabel(label = label, labelFraction = labelFraction, iconColor = iconColor, selected = selected, compactSize = compactSize)
             }
         }
+    }
+}
+
+@Composable
+private fun Modifier.navSelectionScale(selected: Boolean): Modifier {
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = NuvioMotion.selectionSpring(),
+        label = "nav_icon_scale",
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
     }
 }
 

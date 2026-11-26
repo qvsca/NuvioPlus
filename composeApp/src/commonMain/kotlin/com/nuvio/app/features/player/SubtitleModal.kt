@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -333,11 +335,15 @@ private fun SubtitleRail(
     val tokens = MaterialTheme.nuvio
 
     Column(
-        modifier = Modifier.width(width),
+        modifier = Modifier
+            .width(width)
+            .nuvioPanel(RoundedCornerShape(22.dp), fill = NuvioPanel.Raised)
+            .padding(horizontal = 10.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = title,
+            modifier = Modifier.padding(horizontal = 6.dp),
             color = tokens.colors.textMuted,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,

@@ -33,7 +33,6 @@ import com.nuvio.app.core.ui.skeleton
 fun HomeSkeletonHero(
     modifier: Modifier = Modifier,
     viewportHeight: Dp? = null,
-    mobileBelowSectionHeightHint: Dp? = null,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -43,7 +42,6 @@ fun HomeSkeletonHero(
         val layout = homeHeroLayout(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
-            mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
         )
         val containerWidth = maxWidth
 

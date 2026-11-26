@@ -1,6 +1,16 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.layout.layout
+import com.nuvio.app.core.ui.NuvioPanel
+import com.nuvio.app.core.ui.nuvioPanel
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -63,9 +73,8 @@ internal fun PlayerTimelineDetails(
         Text(
             text = title,
             style = typeScale.titleLg.copy(
-                fontSize = metrics.titleSize,
-                lineHeight = metrics.titleSize * 1.16f,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = metrics.titleSize * 1.15f,
+                lineHeight = metrics.titleSize * 1.4f,
             ),
             color = Color.White,
             maxLines = 1,
@@ -112,7 +121,6 @@ internal fun PlayerTimeline(
     val durationMs = snapshot.durationMs.coerceAtLeast(0L)
     val rangeEnd = durationMs.coerceAtLeast(1L).toFloat()
     val bufferedFraction = (snapshot.bufferedPositionMs.toFloat() / rangeEnd).coerceIn(0f, 1f)
-    val accent = MaterialTheme.colorScheme.primary
     val accentBrush = MaterialTheme.themePalette.accentBrush()
     val description = stringResource(Res.string.player_seek_position)
     var scrubPosition by remember { mutableStateOf<Long?>(null) }
@@ -121,77 +129,133 @@ internal fun PlayerTimeline(
     val isDragged by interactionSource.collectIsDraggedAsState()
     val isInteracting = enabled && durationMs > 0L && (isPressed || isDragged)
     val trackThickness by animateDpAsState(
-        targetValue = if (isInteracting) 10.dp else 6.dp,
-        animationSpec = tween(durationMillis = if (isInteracting) 140 else 180),
+        targetValue = if (isInteracting) 8.dp else 4.dp,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
         label = "playerTimelineThickness",
+    )
+    val knobRadius by animateDpAsState(
+        targetValue = if (isInteracting) 8.dp else 0.dp,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 520f),
+        label = "playerTimelineKnob",
     )
 
     val sliderState = remember(rangeEnd) { SliderState(trackRange = 0f..rangeEnd) }
     sliderState.value = displayedPositionMs.coerceIn(0L, durationMs).toFloat()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Slider(
-            state = sliderState,
-            onValueChange = { value ->
-                val position = value.toLong().coerceIn(0L, durationMs)
-                scrubPosition = position
-                onScrubChange(position)
-            },
-            onValueChangeFinished = {
-                onScrubFinished((scrubPosition ?: displayedPositionMs).coerceIn(0L, durationMs))
-                scrubPosition = null
-            },
-            enabled = enabled && durationMs > 0L,
-            interactionSource = interactionSource,
-            thumb = {},
-            track = { state ->
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .drawBehind {
-                            val trackHeight = trackThickness.toPx()
-                            val trackOrigin = Offset(0f, 35.dp.toPx() - trackHeight / 2)
-                            val radius = CornerRadius(trackHeight / 2)
-                            drawRoundRect(
-                                color = Color.White.copy(alpha = 0.3f),
-                                topLeft = trackOrigin,
-                                size = Size(size.width, trackHeight),
-                                cornerRadius = radius,
-                            )
-                            drawRoundRect(
-                                color = accent.copy(alpha = 0.35f),
-                                topLeft = trackOrigin,
-                                size = Size(size.width * bufferedFraction, trackHeight),
-                                cornerRadius = radius,
-                            )
-                            drawRoundRect(
-                                brush = accentBrush,
-                                topLeft = trackOrigin,
-                                size = Size(size.width * (state.value / rangeEnd).coerceIn(0f, 1f), trackHeight),
-                                cornerRadius = radius,
-                            )
-                            if (durationMs > 0L) {
-                                val markWidth = 2.dp.toPx()
-                                chapters.forEach { chapter ->
-                                    val fraction = chapter.startMs / rangeEnd
-                                    if (fraction <= 0f || fraction >= 1f) return@forEach
-                                    drawRect(
-                                        color = Color.Black.copy(alpha = 0.6f),
-                                        topLeft = Offset(size.width * fraction - markWidth / 2f, trackOrigin.y),
-                                        size = Size(markWidth, trackHeight),
-                                    )
+        Box(modifier = modifier.fillMaxWidth()) {
+            Slider(
+                state = sliderState,
+                onValueChange = { value ->
+                    val position = value.toLong().coerceIn(0L, durationMs)
+                    scrubPosition = position
+                    onScrubChange(position)
+                },
+                onValueChangeFinished = {
+                    onScrubFinished((scrubPosition ?: displayedPositionMs).coerceIn(0L, durationMs))
+                    scrubPosition = null
+                },
+                enabled = enabled && durationMs > 0L,
+                interactionSource = interactionSource,
+                thumb = {},
+                track = { state ->
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .drawBehind {
+                                val trackHeight = trackThickness.toPx()
+                                val centerY = 35.dp.toPx()
+                                val trackOrigin = Offset(0f, centerY - trackHeight / 2)
+                                val radius = CornerRadius(trackHeight / 2)
+                                val played = (state.value / rangeEnd).coerceIn(0f, 1f)
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.18f),
+                                    topLeft = trackOrigin,
+                                    size = Size(size.width, trackHeight),
+                                    cornerRadius = radius,
+                                )
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.22f),
+                                    topLeft = trackOrigin,
+                                    size = Size(size.width * bufferedFraction, trackHeight),
+                                    cornerRadius = radius,
+                                )
+                                drawRoundRect(
+                                    brush = accentBrush,
+                                    topLeft = trackOrigin,
+                                    size = Size(size.width * played, trackHeight),
+                                    cornerRadius = radius,
+                                )
+                                if (durationMs > 0L) {
+                                    val markWidth = 2.dp.toPx()
+                                    chapters.forEach { chapter ->
+                                        val fraction = chapter.startMs / rangeEnd
+                                        if (fraction <= 0f || fraction >= 1f) return@forEach
+                                        drawRect(
+                                            color = Color.Black.copy(alpha = 0.55f),
+                                            topLeft = Offset(size.width * fraction - markWidth / 2f, trackOrigin.y),
+                                            size = Size(markWidth, trackHeight),
+                                        )
+                                    }
                                 }
-                            }
-                        },
-                )
-            },
-            modifier = modifier
-                .fillMaxWidth()
-                .height(24.dp)
-                .wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .requiredHeight(48.dp)
-                .semantics { contentDescription = description },
+                                val knob = knobRadius.toPx()
+                                if (knob > 0.5f) {
+                                    val center = Offset(size.width * played, centerY)
+                                    drawCircle(Color.Black.copy(alpha = 0.28f), radius = knob + 3.dp.toPx(), center = center)
+                                    drawCircle(Color.White, radius = knob, center = center)
+                                }
+                            },
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp)
+                    .wrapContentHeight(Alignment.Bottom, unbounded = true)
+                    .requiredHeight(48.dp)
+                    .semantics { contentDescription = description },
+            )
+            ScrubTimeBubble(
+                visible = isInteracting,
+                text = formatPlaybackTime(scrubPosition ?: displayedPositionMs),
+                fraction = { (sliderState.value / rangeEnd).coerceIn(0f, 1f) },
+                modifier = Modifier.align(Alignment.BottomStart),
+            )
+        }
+    }
+}
+
+/** Charcoal time pill that rides above the playhead while scrubbing. */
+@Composable
+private fun ScrubTimeBubble(
+    visible: Boolean,
+    text: String,
+    fraction: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(140)) + scaleIn(spring(dampingRatio = 0.9f, stiffness = 600f), initialScale = 0.7f),
+        exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.8f),
+        modifier = modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints.copy(minWidth = 0))
+            val width = constraints.maxWidth
+            // Zero-height so the bubble never pushes the deck around; it floats above the track centre.
+            layout(width, 0) {
+                val x = (width * fraction() - placeable.width / 2f)
+                    .coerceIn(0f, (width - placeable.width).toFloat().coerceAtLeast(0f))
+                placeable.place(x.toInt(), -placeable.height - 30.dp.roundToPx())
+            }
+        },
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier
+                .nuvioPanel(CircleShape, fill = NuvioPanel.Raised)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.nuvioTypeScale.labelSm.copy(fontFeatureSettings = "tnum"),
+            color = Color.White,
+            maxLines = 1,
         )
     }
 }

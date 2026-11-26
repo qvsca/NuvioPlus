@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioShelfSection
 import com.nuvio.app.core.ui.NuvioViewAllPillSize
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
@@ -25,6 +26,8 @@ fun HomeCatalogRowSection(
     onViewAllClick: (() -> Unit)? = null,
     onPosterClick: ((MetaPreview) -> Unit)? = null,
     onPosterLongClick: ((MetaPreview) -> Unit)? = null,
+    /** Feature rows trade the poster rail for large cinematic cards. */
+    featured: Boolean = false,
 ) {
     if (sectionPadding != null) {
         HomeCatalogRowSectionContent(
@@ -37,6 +40,7 @@ fun HomeCatalogRowSection(
             onViewAllClick = onViewAllClick,
             onPosterClick = onPosterClick,
             onPosterLongClick = onPosterLongClick,
+            featured = featured,
         )
     } else {
         BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -50,6 +54,7 @@ fun HomeCatalogRowSection(
                 onViewAllClick = onViewAllClick,
                 onPosterClick = onPosterClick,
                 onPosterLongClick = onPosterLongClick,
+                featured = featured,
             )
         }
     }
@@ -66,7 +71,37 @@ private fun HomeCatalogRowSectionContent(
     onViewAllClick: (() -> Unit)?,
     onPosterClick: ((MetaPreview) -> Unit)?,
     onPosterLongClick: ((MetaPreview) -> Unit)?,
+    featured: Boolean,
 ) {
+    if (featured) {
+        BoxWithConstraints(modifier = modifier) {
+            val cardWidth = if (maxWidth < 600.dp) maxWidth * 0.82f else minOf(maxWidth * 0.42f, 480.dp)
+            NuvioShelfSection(
+                title = section.title,
+                entries = entries,
+                headerHorizontalPadding = sectionPadding,
+                rowContentPadding = PaddingValues(horizontal = sectionPadding),
+                itemSpacing = 14.dp,
+                onViewAllClick = onViewAllClick,
+                viewAllPillSize = NuvioViewAllPillSize.Compact,
+                key = { item -> item.stableKey() },
+                snapToItems = true,
+            ) { item ->
+                HomeFeatureCard(
+                    item = item,
+                    width = cardWidth,
+                    isWatched = WatchingState.isPosterWatched(
+                        watchedKeys = watchedKeys,
+                        item = item,
+                        fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                    ),
+                    onClick = onPosterClick?.let { { it(item) } },
+                    onLongClick = onPosterLongClick?.let { { it(item) } },
+                )
+            }
+        }
+        return
+    }
     val posterCardStyle = rememberPosterCardStyleUiState()
 
     NuvioShelfSection(

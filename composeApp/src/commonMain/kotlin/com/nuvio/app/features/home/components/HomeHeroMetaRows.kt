@@ -153,8 +153,8 @@ private fun HeroMetaText(
         text = text,
         modifier = modifier,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.86f),
+        fontWeight = FontWeight.Normal,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -164,8 +164,8 @@ private fun HeroMetaText(
 private fun HeroMetaDot() {
     Box(
         modifier = Modifier
-            .size(4.dp)
+            .size(3.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)),
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f)),
     )
 }

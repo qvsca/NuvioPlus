@@ -1643,6 +1643,8 @@
     <string name="home_empty_no_rows_title">No Home content available</string>
     <string name="home_load_failed_title">Couldn’t load Home</string>
     <string name="home_view_details">View Details</string>
+    <string name="home_hero_featured">Featured</string>
+    <string name="home_scroll_cue">Explore</string>
     <string name="meta_section_actions_description">Play and save controls.</string>
     <string name="meta_section_actions_title">Actions</string>
     <string name="meta_section_cast_description">Principal cast list.</string>
@@ -1804,7 +1806,7 @@
     <string name="addon_already_installed">That addon is already installed.</string>
     <string name="addon_invalid_url">Enter a valid addon URL</string>
     <string name="addon_load_manifest_failed">Unable to load manifest</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Nuvio+</string>
     <string name="auth_account_deletion_failed">Account deletion failed</string>
     <string name="auth_sign_in_failed">Sign-in failed</string>
     <string name="auth_sign_out_failed">Sign-out failed</string>

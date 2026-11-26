@@ -1,5 +1,8 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.ui.NuvioPanel
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -883,11 +886,11 @@ private fun LibraryChip(
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(CircleShape)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerLow,
-        border = if (selected) BorderStroke(1.dp, colorScheme.primary.copy(alpha = 0.45f)) else null,
+        shape = CircleShape,
+        color = if (selected) colorScheme.primary else Color.White.copy(alpha = 0.04f),
+        border = if (selected) null else BorderStroke(1.dp, NuvioPanel.Edge),
     ) {
         Text(
             text = label,
@@ -897,7 +900,7 @@ private fun LibraryChip(
             style = MaterialTheme.typography.labelMedium,
             color = when {
                 error -> colorScheme.error
-                selected -> colorScheme.onPrimaryContainer
+                selected -> colorScheme.onPrimary
                 else -> colorScheme.onSurfaceVariant
             },
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

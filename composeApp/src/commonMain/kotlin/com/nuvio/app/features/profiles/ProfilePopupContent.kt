@@ -1,5 +1,6 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -108,19 +109,7 @@ internal fun ProfilePopupContent(
                     .onGloballyPositioned { panelBounds = it.boundsInParent() }
                     .shadow(12.dp, shape)
                     .clip(shape)
-                    .then(
-                        if (hazeState != null) {
-                            Modifier.hazeEffect(hazeState) {
-                                blurRadius = 24.dp
-                                backgroundColor = Color(0xFF1C1C1E)
-                                tints = listOf(HazeTint(Color(0xFF1C1C1E).copy(alpha = 0.55f)))
-                                fallbackTint = HazeTint(Color(0xFF1C1C1E).copy(alpha = 0.94f))
-                                noiseFactor = 0f
-                            }
-                        } else {
-                            Modifier.background(tokens.colors.background)
-                        },
-                    )
+                    .background(NuvioPanel.Fill)
                     .border(0.5.dp, tokens.colors.borderDefault, shape)
                     .padding(12.dp),
             ) {

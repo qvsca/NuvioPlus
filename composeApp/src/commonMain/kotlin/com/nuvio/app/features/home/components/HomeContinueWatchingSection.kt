@@ -75,7 +75,7 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.i18n.localizedEpisodeTitle
 
-private val ContinueWatchingStatusBadgeShape = RoundedCornerShape(4.dp)
+private val ContinueWatchingStatusBadgeShape = RoundedCornerShape(50)
 private val ContinueWatchingNewEpisodeBadgeColor = Color(0xFF1D4ED8)
 private val ContinueWatchingNewSeasonBadgeColor = Color(0xFFB45309)
 private const val ContinueWatchingLandscapeCardScale = 1.2f
@@ -100,23 +100,6 @@ internal fun continueWatchingSectionHeightEstimate(
         ContinueWatchingSectionStyle.Poster -> layout.posterCardHeight + layout.posterTitleBlockHeight
     }
     return headerHeight + headerToRowGap + rowHeight + HomeContinueWatchingSectionBottomPadding
-}
-
-internal fun continueWatchingHeroViewportReserveHeight(
-    style: ContinueWatchingSectionStyle,
-    layout: ContinueWatchingLayout,
-    basePosterWidthDp: Int,
-): Dp {
-    val bottomNavigationClearance = when (style) {
-        ContinueWatchingSectionStyle.Card,
-        ContinueWatchingSectionStyle.Wide -> NuvioTokens.Space.s24
-        ContinueWatchingSectionStyle.Poster -> 0.dp
-    }
-    return continueWatchingSectionHeightEstimate(
-        style = style,
-        layout = layout,
-        basePosterWidthDp = basePosterWidthDp,
-    ) + bottomNavigationClearance
 }
 
 private fun continueWatchingProgressPercent(progressFraction: Float): Int =
@@ -715,6 +698,7 @@ private fun ContinueWatchingCard(
             .aspectRatio(PosterLandscapeAspectRatio)
             .clip(RoundedCornerShape(cardMetrics.cornerRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(cardMetrics.cornerRadius))
             .nuvioCardDepth(
                 shape = RoundedCornerShape(cardMetrics.cornerRadius),
                 surface = NuvioCardDepthSurface.ContinueWatching,
@@ -775,7 +759,7 @@ private fun ContinueWatchingCard(
                         fontSize = cardMetrics.metaTextSize,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -825,23 +809,18 @@ private fun ContinueWatchingCard(
             )
         }
         if (item.progressFraction > 0f) {
+            // Nuvio+ progress: a hairline running along the card floor, like a film strip's edge.
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(
-                        horizontal = cardMetrics.progressHorizontalPadding,
-                        vertical = cardMetrics.progressBottomPadding,
-                    )
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
-                    .height(cardMetrics.progressHeight)
-                    .background(Color.Black.copy(alpha = 0.30f)),
+                    .height(2.5.dp)
+                    .background(Color.White.copy(alpha = 0.16f)),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(item.progressFraction.coerceIn(0f, 1f))
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(999.dp))
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }

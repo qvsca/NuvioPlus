@@ -1,7 +1,8 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,10 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.NuvioActionLabel
 import com.nuvio.app.core.ui.NuvioBackButton
-import com.nuvio.app.core.ui.NuvioSectionLabel
+import com.nuvio.app.core.ui.NuvioPanel
+import com.nuvio.app.core.ui.nuvioPanel
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioConsumePointerEvents
 import com.nuvio.app.features.home.HomeCatalogSettingsItem
@@ -76,17 +79,13 @@ private fun SettingsCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = tokens.colors.surface,
-        shape = tokens.shapes.card,
-        border = BorderStroke(
-            tokens.borders.hairline,
-            tokens.colors.borderSubtle,
-        ),
-    ) {
-        Column(content = content)
-    }
+    // Nuvio+ settings card: the shared opaque panel (charcoal, faint tonal lift, thin edge).
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .nuvioPanel(tokens.shapes.card, fill = tokens.colors.surface),
+        content = content,
+    )
 }
 
 @Composable
@@ -149,7 +148,6 @@ internal fun TabletPageHeader(
                 text = title,
                 style = MaterialTheme.typography.headlineLarge,
                 color = tokens.colors.textPrimary,
-                fontWeight = FontWeight.SemiBold,
             )
         }
     }
@@ -220,7 +218,12 @@ internal fun SettingsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NuvioSectionLabel(text = title)
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleSmall,
+                color = tokens.colors.textSecondary,
+            )
             Row(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
@@ -266,9 +269,11 @@ internal fun SettingsNavigationRow(
         ) {
             if (icon != null || iconPainter != null) {
                 Surface(
-                    modifier = Modifier.size(iconSize),
-                    color = tokens.colors.accent.copy(alpha = tokens.opacity.pressed),
-                    shape = tokens.shapes.compactCard,
+                    modifier = Modifier
+                        .size(iconSize)
+                        .border(1.dp, NuvioPanel.Edge, CircleShape),
+                    color = tokens.colors.surfaceCard,
+                    shape = CircleShape,
                 ) {
                     Row(
                         modifier = Modifier.fillMaxSize(),
@@ -286,7 +291,8 @@ internal fun SettingsNavigationRow(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = tokens.colors.accent,
+                                tint = tokens.colors.textPrimary,
+                                modifier = Modifier.size(if (isTablet) 22.dp else 20.dp),
                             )
                         }
                     }
@@ -562,7 +568,7 @@ internal fun HomescreenCatalogRow(
                     placeholder = { Text(item.defaultTitle) },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = tokens.colors.borderFocus.copy(alpha = tokens.opacity.strong),
-                        unfocusedBorderColor = tokens.colors.borderDefault.copy(alpha = tokens.opacity.medium),
+                        unfocusedBorderColor = tokens.colors.borderDefault,
                         focusedContainerColor = tokens.colors.surface,
                         unfocusedContainerColor = tokens.colors.surface,
                         disabledContainerColor = tokens.colors.surface,

@@ -73,6 +73,7 @@ fun NuvioModalBottomSheet(
                         .padding(NuvioTokens.Space.s10)
                         .clip(SheetShape)
                         .background(containerColor)
+                        .background(NuvioPanel.Tone)
                         .border(tokens.borders.thin, SurfaceEdge, SheetShape),
                 ) {
                     if (showDragHandle) {
@@ -166,9 +167,9 @@ private fun NuvioBottomSheetDragHandle(modifier: Modifier = Modifier) {
     val tokens = MaterialTheme.nuvio
     Box(
         modifier = modifier
-            .padding(top = NuvioTokens.Space.s10, bottom = NuvioTokens.Space.s4)
-            .size(width = NuvioTokens.Space.s36, height = NuvioTokens.Space.s4)
+            .padding(top = NuvioTokens.Space.s12, bottom = NuvioTokens.Space.s6)
+            .size(width = NuvioTokens.Space.s40, height = NuvioTokens.Space.s4)
             .clip(tokens.shapes.chip)
-            .background(tokens.colors.borderStrong),
+            .background(tokens.colors.textPrimary.copy(alpha = 0.28f)),
     )
 }

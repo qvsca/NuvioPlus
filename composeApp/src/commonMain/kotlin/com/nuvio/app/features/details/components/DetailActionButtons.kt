@@ -1,11 +1,20 @@
 package com.nuvio.app.features.details.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -16,39 +25,43 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.AppIconResource
+import com.nuvio.app.core.ui.NuvioPanel
+import com.nuvio.app.core.ui.NuvioMotion
 import com.nuvio.app.core.ui.appIconPainter
-import com.nuvio.app.core.ui.backdropControlColor
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.nuvioPressScale
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
-import nuvio.composeapp.generated.resources.details_actions_menu_label
 import nuvio.composeapp.generated.resources.hero_add_to_library
 import nuvio.composeapp.generated.resources.hero_mark_unwatched
 import nuvio.composeapp.generated.resources.hero_mark_watched
@@ -66,6 +79,10 @@ data class DetailSecondaryAction(
     val onLongClick: (() -> Unit)? = null,
 )
 
+/**
+ * Nuvio+ action bar: a soft-white play capsule followed by every secondary action as a charcoal disc.
+ * Nothing hides behind an overflow menu; toggles answer with a spring and an icon morph.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DetailActionButtons(
@@ -74,170 +91,77 @@ fun DetailActionButtons(
     playEnabled: Boolean = true,
     pinnedAction: DetailSecondaryAction? = null,
     secondaryActions: List<DetailSecondaryAction> = emptyList(),
-    actionsMenuLabel: String = stringResource(Res.string.details_actions_menu_label),
     isTablet: Boolean = false,
     onPlayClick: () -> Unit = {},
     onPlayLongClick: (() -> Unit)? = null,
 ) {
+    val tokens = MaterialTheme.nuvio
     val playPainter = appIconPainter(AppIconResource.PlayerPlay)
     val buttonHeight = if (isTablet) 56.dp else 52.dp
-    val iconButtonSize = buttonHeight
-    val playShape = RoundedCornerShape(40.dp)
     val hapticFeedback = LocalHapticFeedback.current
-    var actionsExpanded by remember { mutableStateOf(false) }
-    val menuProgress by animateFloatAsState(
-        targetValue = if (actionsExpanded) 1f else 0f,
-        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-        label = "detail_action_menu_progress",
-    )
-    val hasSecondaryActions = secondaryActions.isNotEmpty()
+    val playInteraction = remember { MutableInteractionSource() }
+    val actions = listOfNotNull(pinnedAction) + secondaryActions
 
-    Box(
+    Row(
         modifier = modifier
-            .widthIn(max = if (isTablet) 520.dp else 420.dp)
+            .widthIn(max = if (isTablet) 560.dp else 440.dp)
             .fillMaxWidth()
             .height(buttonHeight),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
+                .weight(1f)
+                .height(buttonHeight)
+                .nuvioPressScale(playInteraction)
+                .clip(CircleShape)
+                .background(if (playEnabled) tokens.colors.textPrimary else tokens.colors.surfaceCard)
+                .combinedClickable(
+                    enabled = playEnabled,
+                    interactionSource = playInteraction,
+                    indication = LocalIndication.current,
+                    onClick = onPlayClick,
+                    onLongClick = onPlayLongClick,
+                    role = Role.Button,
+                ),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(buttonHeight),
-                shape = playShape,
-                color = if (playEnabled) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (playEnabled) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .combinedClickable(
-                            enabled = playEnabled,
-                            onClick = {
-                                onPlayClick()
-                            },
-                            onLongClick = onPlayLongClick,
-                            role = Role.Button,
-                        )
-                        .height(buttonHeight),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painter = playPainter,
-                        contentDescription = null,
-                        modifier = Modifier.size(if (isTablet) 20.dp else 18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = playLabel,
-                        style = if (isTablet) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.titleSmall
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            val contentColor = if (playEnabled) tokens.colors.textInverse else tokens.colors.textDisabled
+            Icon(
+                painter = playPainter,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(if (isTablet) 20.dp else 18.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = playLabel,
+                style = MaterialTheme.typography.titleMedium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
-            if (pinnedAction != null) {
-                Spacer(modifier = Modifier.width(12.dp))
-                DetailIconAction(
-                    label = pinnedAction.label,
-                    icon = pinnedAction.icon,
-                    active = pinnedAction.isActive,
-                    progress = 1f,
-                    size = iconButtonSize,
-                    onClick = {
+        actions.forEach { action ->
+            DetailIconAction(
+                label = action.label,
+                icon = action.icon,
+                active = action.isActive,
+                size = buttonHeight,
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    action.onClick()
+                },
+                onLongClick = action.onLongClick?.let { longClick ->
+                    {
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        pinnedAction.onClick()
-                    },
-                )
-            }
-
-            if (hasSecondaryActions) {
-                Spacer(modifier = Modifier.width(12.dp))
-                secondaryActions.forEachIndexed { index, action ->
-                    Box(
-                        modifier = Modifier
-                            .width(iconButtonSize * menuProgress)
-                            .height(iconButtonSize)
-                            .graphicsLayer {
-                                clip = true
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (actionsExpanded || menuProgress > 0.01f) {
-                            DetailIconAction(
-                                label = action.label,
-                                icon = action.icon,
-                                active = action.isActive,
-                                progress = menuProgress,
-                                size = iconButtonSize,
-                                onClick = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    action.onClick()
-                                },
-                                onLongClick = action.onLongClick?.let { longClick ->
-                                    {
-                                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        longClick()
-                                    }
-                                },
-                            )
-                        }
+                        longClick()
                     }
-
-                    if (index != secondaryActions.lastIndex) {
-                        Spacer(modifier = Modifier.width(12.dp * menuProgress))
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp * menuProgress))
-            }
-
-            if (hasSecondaryActions) {
-                Surface(
-                    modifier = Modifier.size(iconButtonSize),
-                    shape = CircleShape,
-                    color = if (actionsExpanded) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        backdropControlColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f))
-                    },
-                    contentColor = if (actionsExpanded) {
-                        MaterialTheme.colorScheme.background
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(iconButtonSize)
-                            .clickable(role = Role.Button) {
-                                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                actionsExpanded = !actionsExpanded
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreHoriz,
-                            contentDescription = actionsMenuLabel,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .graphicsLayer {
-                                    rotationZ = 90f * menuProgress
-                                },
-                        )
-                    }
-                }
-            }
+                },
+            )
         }
     }
 }
@@ -271,15 +195,6 @@ fun DetailActions(
         playEnabled = playEnabled,
         pinnedAction = shuffleAction?.takeIf { shuffleEnabled },
         secondaryActions = buildList {
-            if (!shuffleEnabled) shuffleAction?.let(::add)
-            add(
-                DetailSecondaryAction(
-                    label = stringResource(if (isWatched) Res.string.hero_mark_unwatched else Res.string.hero_mark_watched),
-                    icon = if (isWatched) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
-                    isActive = isWatched,
-                    onClick = onWatchedClick,
-                ),
-            )
             add(
                 DetailSecondaryAction(
                     label = stringResource(if (isSaved) Res.string.hero_remove_from_library else Res.string.hero_add_to_library),
@@ -289,6 +204,15 @@ fun DetailActions(
                     onLongClick = onSaveLongClick,
                 ),
             )
+            add(
+                DetailSecondaryAction(
+                    label = stringResource(if (isWatched) Res.string.hero_mark_unwatched else Res.string.hero_mark_watched),
+                    icon = if (isWatched) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
+                    isActive = isWatched,
+                    onClick = onWatchedClick,
+                ),
+            )
+            if (!shuffleEnabled) shuffleAction?.let(::add)
         },
         isTablet = isTablet,
         onPlayClick = onPlayClick,
@@ -296,50 +220,72 @@ fun DetailActions(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DetailIconAction(
     label: String,
     icon: ImageVector,
     active: Boolean,
-    progress: Float,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     size: Dp,
+    modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        modifier = modifier.graphicsLayer {
-            alpha = progress
-            scaleX = 0.86f + (0.14f * progress)
-            scaleY = 0.86f + (0.14f * progress)
-        },
-        shape = CircleShape,
-        color = if (active) {
-            MaterialTheme.colorScheme.onBackground
-        } else {
-            backdropControlColor(MaterialTheme.colorScheme.surfaceVariant)
-        },
-        contentColor = if (active) {
-            MaterialTheme.colorScheme.background
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-        tonalElevation = 6.dp,
+    val tokens = MaterialTheme.nuvio
+    val interactionSource = remember { MutableInteractionSource() }
+    val fill by animateColorAsState(
+        targetValue = if (active) tokens.colors.accent else NuvioPanel.Fill,
+        animationSpec = tween(tokens.motion.normalMillis, easing = tokens.motion.standard),
+        label = "detail_action_fill",
+    )
+    val tint by animateColorAsState(
+        targetValue = if (active) tokens.colors.onAccent else tokens.colors.textPrimary,
+        animationSpec = tween(tokens.motion.normalMillis, easing = tokens.motion.standard),
+        label = "detail_action_tint",
+    )
+    // A small bounce when the state flips, so saving to the watchlist feels acknowledged.
+    val pop = remember { Animatable(1f) }
+    var lastActive by remember { mutableStateOf(active) }
+    LaunchedEffect(active) {
+        if (active != lastActive) {
+            lastActive = active
+            pop.snapTo(0.92f)
+            pop.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 520f))
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = pop.value
+                scaleY = pop.value
+            }
+            .nuvioPressScale(interactionSource)
+            .nuvioPanel(CircleShape, fill = fill)
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                role = Role.Button,
+            )
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    role = Role.Button,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
+        AnimatedContent(
+            targetState = icon,
+            transitionSpec = {
+                (fadeIn(tween(160)) + scaleIn(NuvioMotion.selectionSpring(), initialScale = 0.4f)) togetherWith
+                    (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.4f))
+            },
+            label = "detail_action_icon",
+        ) { current ->
             Icon(
-                imageVector = icon,
-                contentDescription = label,
-                modifier = Modifier.size(21.dp),
+                imageVector = current,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(22.dp),
             )
         }
     }

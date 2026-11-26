@@ -1,6 +1,30 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.nuvio.app.core.ui.NuvioPanel
+import com.nuvio.app.core.ui.NuvioMotion
+import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.nuvioPressScale
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -191,14 +215,13 @@ internal fun PlayerControlsShell(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
+                .height(180.dp)
                 .align(Alignment.TopCenter)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.7f),
-                            Color.Transparent,
-                        ),
+                        0f to Color.Black.copy(alpha = 0.62f),
+                        0.55f to Color.Black.copy(alpha = 0.22f),
+                        1f to Color.Transparent,
                     ),
                 ),
         )
@@ -206,14 +229,13 @@ internal fun PlayerControlsShell(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (useLegacyLayout) 220.dp else 260.dp)
+                .height(if (useLegacyLayout) 220.dp else 300.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = if (useLegacyLayout) 0.7f else 0.8f),
-                        ),
+                        0f to Color.Transparent,
+                        0.45f to Color.Black.copy(alpha = 0.38f),
+                        1f to Color.Black.copy(alpha = if (useLegacyLayout) 0.7f else 0.86f),
                     ),
                 ),
         )
@@ -265,6 +287,10 @@ internal fun PlayerControlsShell(
                         onSwitchEngineClick = onSwitchEngineClick,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
+                            .playerChrome(
+                                enter = slideInVertically(tween(NuvioMotion.NavigationMillis, easing = NuvioTokens.Motion.emphasized)) { -it / 2 },
+                                exit = slideOutVertically(tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.accelerate)) { -it / 2 },
+                            )
                             .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
                             .padding(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding / 4),
                     )
@@ -299,7 +325,11 @@ internal fun PlayerControlsShell(
                         },
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(bottom = centerBottomPadding),
+                            .padding(bottom = centerBottomPadding)
+                            .playerChrome(
+                                enter = scaleIn(NuvioMotion.selectionSpring(), initialScale = 0.86f),
+                                exit = scaleOut(tween(NuvioTokens.Motion.fastMillis), targetScale = 0.92f),
+                            ),
                     )
                 }
             }
@@ -332,6 +362,10 @@ internal fun PlayerControlsShell(
                     modifier = Modifier
                         .onSizeChanged { size -> timelineHeight = with(density) { size.height.toDp() } }
                         .align(Alignment.BottomCenter)
+                        .playerChrome(
+                            enter = slideInVertically(tween(NuvioMotion.NavigationMillis, easing = NuvioTokens.Motion.emphasized)) { it / 3 },
+                            exit = slideOutVertically(tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.accelerate)) { it / 3 },
+                        )
                         .fillMaxWidth()
                         .windowInsetsPadding(playerTimelineBottomInsets(metrics))
                         .padding(horizontal = metrics.horizontalPadding),
@@ -602,6 +636,7 @@ private fun CenterControls(
             icon = Icons.Rounded.Replay10,
             contentDescription = stringResource(Res.string.compose_player_seek_back_10),
             metrics = metrics,
+            spinDirection = -1f,
             onClick = onSeekBack,
         )
         PlayPauseControlButton(
@@ -614,22 +649,36 @@ private fun CenterControls(
             icon = Icons.Rounded.Forward10,
             contentDescription = stringResource(Res.string.compose_player_seek_forward_10),
             metrics = metrics,
+            spinDirection = 1f,
             onClick = onSeekForward,
         )
     }
 }
 
+/** Seek control: charcoal disc whose glyph spins a quarter turn in the seek direction on every tap. */
 @Composable
 private fun SideControlButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
     metrics: PlayerLayoutMetrics,
+    spinDirection: Float,
     onClick: () -> Unit,
 ) {
+    val spin = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .nuvioPressScale(interactionSource, pressedScale = 0.9f)
+            .nuvioPanel(CircleShape, fill = NuvioPanel.OverVideo)
+            .clickable(interactionSource = interactionSource, indication = LocalIndication.current) {
+                scope.launch {
+                    spin.snapTo(0f)
+                    spin.animateTo(90f * spinDirection, spring(dampingRatio = 0.85f, stiffness = 420f))
+                    spin.animateTo(0f, tween(260, easing = NuvioTokens.Motion.standard))
+                }
+                onClick()
+            }
             .padding(metrics.sideButtonPadding),
         contentAlignment = Alignment.Center,
     ) {
@@ -637,11 +686,14 @@ private fun SideControlButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = Color.White,
-            modifier = Modifier.size(metrics.playIconSize),
+            modifier = Modifier
+                .size(metrics.sideIconSize)
+                .graphicsLayer { rotationZ = spin.value },
         )
     }
 }
 
+/** Play orb: the glyph morphs between play, pause and buffering instead of swapping hard. */
 @Composable
 internal fun PlayPauseControlButton(
     isPlaying: Boolean,
@@ -649,34 +701,74 @@ internal fun PlayPauseControlButton(
     metrics: PlayerLayoutMetrics,
     onClick: () -> Unit,
 ) {
-    val playPausePainter = appIconPainter(
-        if (isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
+    val interactionSource = remember { MutableInteractionSource() }
+    val state = when {
+        isBuffering -> PlayGlyph.Buffering
+        isPlaying -> PlayGlyph.Pause
+        else -> PlayGlyph.Play
+    }
+    // Paused: a solid soft-white disc with a charcoal glyph, the one strong invitation on screen.
+    val paused = state == PlayGlyph.Play
+    val fill by animateColorAsState(
+        targetValue = if (paused) PlayerPausedFill else NuvioPanel.OverVideo,
+        animationSpec = tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.standard),
+        label = "player_play_fill",
     )
-
+    val glyphTint by animateColorAsState(
+        targetValue = if (paused) PlayerPausedGlyph else Color.White,
+        animationSpec = tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.standard),
+        label = "player_play_tint",
+    )
+    val playPainter = appIconPainter(AppIconResource.PlayerPlay)
+    val pausePainter = appIconPainter(AppIconResource.PlayerPause)
     Box(
         modifier = Modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .nuvioPressScale(interactionSource, pressedScale = 0.9f)
+            .nuvioPanel(CircleShape, fill = fill)
+            .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick)
             .padding(metrics.playButtonPadding),
         contentAlignment = Alignment.Center,
     ) {
-        if (isBuffering) {
-            NuvioLoadingIndicator(
-                modifier = Modifier.size(metrics.playIconSize),
-            )
-        } else {
-            Icon(
-                painter = playPausePainter,
-                contentDescription = if (isPlaying) {
-                    stringResource(Res.string.compose_action_pause)
-                } else {
-                    stringResource(Res.string.detail_btn_play)
-                },
-                tint = Color.White,
-                modifier = Modifier.size(metrics.playIconSize),
-            )
+        AnimatedContent(
+            targetState = state,
+            transitionSpec = {
+                (fadeIn(tween(140)) + scaleIn(NuvioMotion.selectionSpring(), initialScale = 0.55f)) togetherWith
+                    (fadeOut(tween(110)) + scaleOut(tween(110), targetScale = 0.55f))
+            },
+            label = "player_play_glyph",
+        ) { glyph ->
+            when (glyph) {
+                PlayGlyph.Buffering -> NuvioLoadingIndicator(modifier = Modifier.size(metrics.playIconSize))
+                PlayGlyph.Pause -> Icon(
+                    painter = pausePainter,
+                    contentDescription = stringResource(Res.string.compose_action_pause),
+                    tint = glyphTint,
+                    modifier = Modifier.size(metrics.playIconSize),
+                )
+                PlayGlyph.Play -> Icon(
+                    painter = playPainter,
+                    contentDescription = stringResource(Res.string.detail_btn_play),
+                    tint = glyphTint,
+                    // The play triangle's optical centre sits left of its box.
+                    modifier = Modifier.size(metrics.playIconSize).graphicsLayer { translationX = 2.dp.toPx() },
+                )
+            }
         }
     }
+}
+
+private enum class PlayGlyph { Play, Pause, Buffering }
+
+private val PlayerPausedFill = Color(0xFFF4F2F4)
+private val PlayerPausedGlyph = Color(0xFF141216)
+
+/** Lets the controls choreograph their own entrances inside the host's visibility animation. */
+internal val LocalPlayerControlsVisibility = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+
+@Composable
+private fun Modifier.playerChrome(enter: EnterTransition, exit: ExitTransition): Modifier {
+    val scope = LocalPlayerControlsVisibility.current ?: return this
+    return with(scope) { this@playerChrome.animateEnterExit(enter = enter, exit = exit) }
 }
 
 @Composable

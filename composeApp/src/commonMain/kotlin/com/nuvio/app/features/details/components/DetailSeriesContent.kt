@@ -1,5 +1,13 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.NuvioMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -517,20 +525,36 @@ private fun SeasonTextChipScrollRow(
     ) {
         items(seasons, key = { season -> season }) { season ->
             val isSelected = season == currentSeason
+            // Season tabs: quiet labels and an accent line that grows under the chosen one.
+            val underline by animateFloatAsState(
+                targetValue = if (isSelected) 1f else 0f,
+                animationSpec = NuvioMotion.selectionSpring(),
+                label = "season_underline",
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (isSelected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+                label = "season_label",
+            )
+            val accent = MaterialTheme.colorScheme.primary
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(sizing.seasonChipRadius))
-                    .background(
-                        if (isSelected) {
-                            backdropControlColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                        } else {
-                            Color.Transparent
-                        },
-                    )
                     .combinedClickable(
                         onClick = { onSelect(season) },
                         onLongClick = onLongPress?.let { handler -> { handler(season) } },
                     )
+                    .drawBehind {
+                        if (underline > 0.01f) {
+                            val width = size.width * 0.7f * underline
+                            val thickness = 2.dp.toPx()
+                            drawRoundRect(
+                                color = accent,
+                                topLeft = Offset((size.width - width) / 2f, size.height - thickness - 2.dp.toPx()),
+                                size = Size(width, thickness),
+                                cornerRadius = CornerRadius(thickness / 2f),
+                            )
+                        }
+                    }
                     .padding(
                         horizontal = sizing.seasonChipHorizontalPadding,
                         vertical = sizing.seasonChipVerticalPadding,
@@ -541,13 +565,9 @@ private fun SeasonTextChipScrollRow(
                     text = season.label(),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = sizing.seasonChipTextSize,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     ),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    color = labelColor,
                 )
             }
         }
@@ -626,9 +646,21 @@ private fun SeasonPosterButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
+    val emphasis by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = NuvioMotion.selectionSpring(),
+        label = "season_poster_emphasis",
+    )
     Column(
         modifier = Modifier
             .width(sizing.seasonPosterWidth)
+            .graphicsLayer {
+                // The chosen season steps forward; the rest recede slightly.
+                val scale = 0.94f + 0.06f * emphasis
+                scaleX = scale
+                scaleY = scale
+                alpha = 0.62f + 0.38f * emphasis
+            }
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

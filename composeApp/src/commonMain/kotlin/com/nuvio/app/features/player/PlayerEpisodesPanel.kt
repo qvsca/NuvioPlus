@@ -299,7 +299,7 @@ private fun EpisodeSeasonChip(
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(if (isSelected) Color(0xFFF5F5F5) else tokens.colors.surfaceCard)
+            .background(if (isSelected) tokens.colors.textPrimary else tokens.colors.surfaceCard)
             .border(
                 1.dp,
                 if (isSelected) Color.Transparent else tokens.colors.borderDefault,
@@ -310,7 +310,7 @@ private fun EpisodeSeasonChip(
     ) {
         Text(
             text = label,
-            color = if (isSelected) Color.Black else tokens.colors.textSecondary,
+            color = if (isSelected) tokens.colors.textInverse else tokens.colors.textSecondary,
             style = MaterialTheme.typography.labelLarge,
         )
     }

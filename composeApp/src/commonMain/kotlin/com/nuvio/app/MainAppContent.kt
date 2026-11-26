@@ -50,7 +50,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPopTransitionSpec
+import androidx.navigation3.ui.defaultTransitionSpec
 import com.nuvio.app.core.ui.LocalPosterClickAnchor
+import com.nuvio.app.core.ui.nuvioPopTransition
+import com.nuvio.app.core.ui.nuvioPushTransition
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.collectMappedAsState
 import com.nuvio.app.navigation.PosterNavigationState
@@ -1350,6 +1354,9 @@ internal fun MainAppContent(
                         routeDisposalDecorator,
                     ),
                     sharedTransitionScope = this@SharedTransitionLayout,
+                    // iOS keeps the platform slide; poster routes override both via entry metadata.
+                    transitionSpec = if (isIos) defaultTransitionSpec() else nuvioPushTransition(),
+                    popTransitionSpec = if (isIos) defaultPopTransitionSpec() else nuvioPopTransition(),
                     entryProvider = entryProvider<NavKey> {
                 entry<TabsRoute> {
                     MainTabsDestination(

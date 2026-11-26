@@ -1,5 +1,10 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.nuvioTypeScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -227,43 +232,66 @@ fun DetailHero(
                 }
 
                 if (!cinematicBackground) {
+                    // Same lighting as the home hero: status-bar fall-off, a reading shade, then the floor.
+                    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (isTablet) 360.dp else 320.dp)
-                            .align(Alignment.BottomCenter)
-                            .background(
-                                Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0.00f to Color.Transparent,
-                                        0.16f to bottomGradientColor.copy(alpha = 0.04f),
-                                        0.32f to bottomGradientColor.copy(alpha = 0.14f),
-                                        0.50f to bottomGradientColor.copy(alpha = 0.34f),
-                                        0.68f to bottomGradientColor.copy(alpha = 0.62f),
-                                        0.84f to bottomGradientColor.copy(alpha = 0.84f),
-                                        1.00f to bottomGradientColor,
-                                    ),
-                                ),
-                            ),
+                            .fillMaxSize()
+                            .drawWithCache {
+                                val top = Brush.verticalGradient(
+                                    0f to bottomGradientColor.copy(alpha = 0.55f),
+                                    0.2f to bottomGradientColor.copy(alpha = 0f),
+                                )
+                                val sideStops = arrayOf(
+                                    0f to bottomGradientColor.copy(alpha = 0.55f),
+                                    0.6f to bottomGradientColor.copy(alpha = 0f),
+                                )
+                                val side = if (isRtl) {
+                                    Brush.horizontalGradient(*sideStops, startX = size.width, endX = 0f)
+                                } else {
+                                    Brush.horizontalGradient(*sideStops)
+                                }
+                                val floor = Brush.verticalGradient(
+                                    0.42f to bottomGradientColor.copy(alpha = 0f),
+                                    0.72f to bottomGradientColor.copy(alpha = 0.66f),
+                                    0.9f to bottomGradientColor.copy(alpha = 0.94f),
+                                    1f to bottomGradientColor,
+                                )
+                                onDrawBehind {
+                                    drawRect(top)
+                                    drawRect(side)
+                                    drawRect(floor)
+                                }
+                            },
                     )
                 }
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = if (isTablet) 32.dp else 18.dp)
-                        .padding(bottom = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                        .padding(horizontal = if (isTablet) 32.dp else 22.dp)
+                        .padding(bottom = 10.dp),
+                    horizontalAlignment = Alignment.Start,
                 ) {
+                    if (meta.genres.isNotEmpty()) {
+                        Text(
+                            text = meta.genres.take(3).joinToString("  ·  "),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                     if (logoUrl != null && !logoLoadError) {
                         AsyncImage(
                             model = logoUrl,
                             contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
                             modifier = Modifier
-                                .fillMaxWidth(if (isTablet) 0.56f else 0.6f)
+                                .fillMaxWidth(if (isTablet) 0.5f else 0.66f)
                                 .widthIn(max = contentMaxWidth)
-                                .height(if (isTablet) 72.dp else 80.dp),
-                            alignment = Alignment.Center,
+                                .height(if (isTablet) 84.dp else 92.dp),
+                            alignment = Alignment.BottomStart,
                             contentScale = ContentScale.Fit,
                             onError = { logoLoadError = true },
                         )
@@ -271,19 +299,11 @@ fun DetailHero(
                         Text(
                             text = meta.name,
                             modifier = Modifier.fillMaxWidth(),
-                            style = if (isTablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge,
+                            style = if (isTablet) MaterialTheme.nuvioTypeScale.displayMd else MaterialTheme.nuvioTypeScale.displaySm,
                             color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-
-                    if (meta.genres.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = meta.genres.take(3).joinToString(" \u2022 "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                            textAlign = TextAlign.Start,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
