@@ -81,9 +81,11 @@ fun DialogSurface(
             color = tokens.colors.surfaceDialog,
             contentColor = tokens.colors.textPrimary,
             border = BorderStroke(tokens.borders.thin, SurfaceEdge),
+            shadowElevation = if (tokens.style == NuvioVisualStyle.ASCII) 0.dp else 24.dp,
         ) {
             Column(
                 modifier = Modifier
+                    .asciiFrame(arm = 12.dp)
                     .background(NuvioPanel.Tone)
                     .padding(tokens.spacing.dialogPadding),
                 verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap),

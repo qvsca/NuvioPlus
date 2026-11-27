@@ -1,5 +1,11 @@
 package com.nuvio.app.features.home.components
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import com.nuvio.app.core.ui.nuvioGlass
+import com.nuvio.app.core.ui.isAscii
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.core.ui.NuvioTokens
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -268,7 +274,20 @@ fun HomeHeroSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(layout.heroHeight)
-                        .heroStretchZoom(stretchPx),
+                        .heroStretchZoom(stretchPx)
+                        // The artwork dissolves into the environment behind it (fog, glyph field) instead of
+                        // ending on a painted colour, so there is no seam wherever the backdrop stops.
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithCache {
+                            val mask = Brush.verticalGradient(
+                                0.5f to Color.Black,
+                                0.97f to Color.Transparent,
+                            )
+                            onDrawWithContent {
+                                drawContent()
+                                drawRect(mask, blendMode = BlendMode.DstIn)
+                            }
+                        },
                 ) {
                     visiblePages.forEach { layer ->
                         key(layer.itemIndex) {
@@ -320,10 +339,11 @@ fun HomeHeroSection(
                             } else {
                                 Brush.horizontalGradient(*sideStops)
                             }
+                            // The floor only deepens the reading area; the artwork itself fades out through its mask.
                             val floor = Brush.verticalGradient(
                                 0.38f to background.copy(alpha = 0f),
-                                0.74f to background.copy(alpha = 0.82f),
-                                1f to background,
+                                0.78f to background.copy(alpha = 0.55f),
+                                1f to background.copy(alpha = 0f),
                             )
                             onDrawBehind {
                                 drawRect(top)
@@ -714,12 +734,16 @@ private fun HeroEyebrow(index: Int, count: Int) {
 @Composable
 private fun HeroDetailsButton(enabled: Boolean, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
+    val ascii = MaterialTheme.isAscii
+    val ink = if (ascii) tokens.colors.accent else tokens.colors.textPrimary
     val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .nuvioPressScale(interactionSource)
-            .clip(CircleShape)
-            .background(tokens.colors.textPrimary)
+            // Frosted light glass over the hero artwork; a pink frame in ASCII.
+            .nuvioGlass(tokens.shapes.button, tint = if (ascii) tokens.colors.accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.16f))
+            .border(1.dp, if (ascii) tokens.colors.accent.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.22f), tokens.shapes.button)
+            .clip(tokens.shapes.button)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -733,12 +757,12 @@ private fun HeroDetailsButton(enabled: Boolean, onClick: () -> Unit) {
         Text(
             text = stringResource(Res.string.home_view_details),
             style = MaterialTheme.typography.titleMedium,
-            color = tokens.colors.textInverse,
+            color = ink,
         )
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
             contentDescription = null,
-            tint = tokens.colors.textInverse,
+            tint = ink,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -754,7 +778,7 @@ private fun HeroProgressSegments(
     modifier: Modifier = Modifier,
 ) {
     val track = MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.18f)
-    val fill = MaterialTheme.nuvio.colors.textPrimary
+    val fill = if (MaterialTheme.isAscii) MaterialTheme.nuvio.colors.accent else MaterialTheme.nuvio.colors.textPrimary
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(count) { index ->
             val active = index == activeIndex

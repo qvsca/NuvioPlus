@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.nuvioBackground
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.MutableTransitionState
@@ -1319,8 +1320,7 @@ internal fun MainAppContent(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.nuvio.colors.background),
+                    .fillMaxSize(),
             ) {
             Box(
                 modifier = Modifier
@@ -1332,7 +1332,8 @@ internal fun MainAppContent(
                             Modifier
                         },
                     )
-                    .background(MaterialTheme.nuvio.colors.background),
+                    // One fixed environment behind every tab; content scrolls over it, it never redraws.
+                    .nuvioBackground(com.nuvio.app.core.ui.NuvioAtmosphere.Home),
             ) {
             val verticalBarPadding = LocalVerticalBarPadding.current
             val drawsUnderVerticalBar = currentRoute.drawsUnderVerticalBar(selectedTab)

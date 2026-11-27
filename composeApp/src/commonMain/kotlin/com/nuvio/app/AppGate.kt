@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -518,7 +519,9 @@ internal fun AppGate(
             } else {
                 fadeIn(tween(400))
             },
-            exit = fadeOut(tween(400)),
+            // Hand-off: the picker opens outward slightly as it fades, revealing Home beneath.
+            exit = fadeOut(tween(320, easing = NuvioTokens.Motion.standard)) +
+                scaleOut(tween(320, easing = NuvioTokens.Motion.standard), targetScale = 1.04f),
             modifier = Modifier
                 .fillMaxSize()
                 .zIndex(NuvioTokens.Z.dialog),
@@ -572,9 +575,10 @@ internal fun AppGate(
                     contentVisible = !profileSelectionTransitionActive,
                     modifier = Modifier.fillMaxSize(),
                 )
+                // Only surfaces when Home takes a while; a quick switch never shows a loader.
                 androidx.compose.animation.AnimatedVisibility(
                     visible = profileSelectionTransitionActive,
-                    enter = fadeIn(tween(180)),
+                    enter = fadeIn(tween(240, delayMillis = 650)),
                     exit = fadeOut(tween(180)),
                     modifier = Modifier.fillMaxSize(),
                 ) {

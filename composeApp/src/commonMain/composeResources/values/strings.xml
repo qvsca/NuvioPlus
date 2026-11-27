@@ -588,6 +588,9 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Used for background blur effects. Created by Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licensed under the Apache License, Version 2.0.</string>
+    <string name="settings_licenses_attributions_fonts_title">Manrope and JetBrains Mono</string>
+    <string name="settings_licenses_attributions_fonts_body">Typefaces used throughout Nuvio+. Manrope by The Manrope Project Authors; JetBrains Mono by The JetBrains Mono Project Authors.</string>
+    <string name="settings_licenses_attributions_fonts_license">Licensed under the SIL Open Font License, Version 1.1.</string>
     <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Source code and license terms are available in the project repository.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licensed under the GNU General Public License v3.0.</string>
@@ -2600,4 +2603,11 @@
     <string name="subtitle_shadow_size">Shadow size</string>
     <string name="subtitle_outline_width">Outline width</string>
     <string name="subtitle_reset_appearance">Reset appearance</string>
+    <string name="compose_player_now_playing">Now playing</string>
+    <string name="settings_appearance_section_nuvio_plus">NUVIO+</string>
+    <string name="settings_nuvio_plus_ascii_title">Nuvio+ ASCII</string>
+    <string name="settings_nuvio_plus_ascii_on">style: ascii / on</string>
+    <string name="settings_nuvio_plus_ascii_off">style: cinematic / ascii off</string>
+    <string name="settings_nuvio_plus_ascii_description">An alternative identity for Nuvio+: deep black surfaces, a restrained pink and monospaced details that frame the interface. Navigation, the player and every menu switch over together.</string>
+    <string name="settings_nuvio_plus_ascii_note">Titles, artwork, icons and descriptions stay exactly as they are. Turn it off any time to return to the cinematic look.</string>
 </resources>

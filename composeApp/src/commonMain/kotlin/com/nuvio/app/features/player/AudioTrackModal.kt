@@ -1,7 +1,5 @@
 package com.nuvio.app.features.player
 
-import com.nuvio.app.core.ui.nuvioPanel
-import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,7 +113,7 @@ fun AudioTrackModal(
             val tracksColumn: @Composable (Modifier) -> Unit = { columnModifier ->
                 Column(
                     modifier = columnModifier
-                        .nuvioPanel(RoundedCornerShape(22.dp), fill = NuvioPanel.Raised)
+                        .playerMenuSurface()
                         .padding(horizontal = 12.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
@@ -179,6 +177,8 @@ fun AudioTrackModal(
                         .width(railWidth)
                         .heightIn(max = panelMaxHeight)
                         .align(Alignment.BottomStart)
+                        .playerMenuSurface()
+                        .padding(horizontal = 12.dp, vertical = 14.dp)
                         .verticalScroll(rememberScrollState()),
                 ) {
                     AudioTracksHeader()
@@ -211,11 +211,9 @@ fun AudioTrackModal(
 
 @Composable
 private fun AudioTracksHeader() {
-    Text(
+    PlayerMenuHeading(
         text = stringResource(Res.string.compose_player_audio_tracks),
-        color = Color.White,
-        style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier.padding(bottom = 10.dp),
     )
 }
 
@@ -223,7 +221,7 @@ private fun AudioTracksHeader() {
 private fun NoAudioTracksText() {
     Text(
         text = stringResource(Res.string.compose_player_no_audio_tracks_available),
-        color = Color.White.copy(alpha = 0.7f),
+        color = playerInk(0.7f),
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
     )
@@ -241,11 +239,7 @@ private fun CenterMixSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.compose_player_center_mix),
-            color = Color.White,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        PlayerMenuTitle(text = stringResource(Res.string.compose_player_center_mix))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -278,11 +272,7 @@ private fun AudioAmplificationSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.compose_player_audio_amplification),
-            color = Color.White,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        PlayerMenuTitle(text = stringResource(Res.string.compose_player_audio_amplification))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -307,13 +297,13 @@ private fun AudioToggleChip(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val tokens = MaterialTheme.nuvio
-    val contentColor = if (checked) tokens.colors.onAccent else Color.White
+    val colors = playerMenuColors(checked)
+    val contentColor = colors.content
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (checked) tokens.colors.accent else Color.White.copy(alpha = 0.08f))
+            .clip(playerRowShape())
+            .background(if (checked) colors.container else colors.chip)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -352,11 +342,7 @@ private fun AudioDelaySection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.compose_player_audio_delay),
-            color = Color.White,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        PlayerMenuTitle(text = stringResource(Res.string.compose_player_audio_delay))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -394,19 +380,15 @@ private fun AudioTrackRow(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val tokens = MaterialTheme.nuvio
-    val primaryColor = if (isSelected) tokens.colors.onAccent else Color.White
-    val secondaryColor = if (isSelected) {
-        tokens.colors.onAccent.copy(alpha = 0.82f)
-    } else {
-        Color.White.copy(alpha = 0.72f)
-    }
+    val colors = playerMenuColors(isSelected)
+    val primaryColor = colors.content
+    val secondaryColor = colors.secondary
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (isSelected) tokens.colors.accent else Color.Transparent)
+            .clip(playerRowShape())
+            .background(colors.container)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -434,14 +416,7 @@ private fun AudioTrackRow(
             }
         }
         if (isSelected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = tokens.colors.onAccent,
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(20.dp),
-            )
+            PlayerSelectionMark()
         }
     }
 }

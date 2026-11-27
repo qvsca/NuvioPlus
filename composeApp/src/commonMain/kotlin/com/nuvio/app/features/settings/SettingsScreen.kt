@@ -597,6 +597,7 @@ private fun MobileSettingsScreen(
         NuvioScreen(
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
             listState = listState,
+            atmosphere = com.nuvio.app.core.ui.NuvioAtmosphere.Settings,
         ) {
             if (showInternalHeader) {
                 stickyHeader {

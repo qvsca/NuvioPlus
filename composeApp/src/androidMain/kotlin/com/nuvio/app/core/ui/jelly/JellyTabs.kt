@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.FloatingNavigationItem
+import com.nuvio.app.core.ui.NuvioVisualStyle
+import com.nuvio.app.core.ui.nuvioTypeScale
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.visualNavIndex
 import org.jetbrains.compose.resources.painterResource
@@ -51,8 +53,14 @@ internal fun JellyTabRow(
     modifier: Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
-    // Active row is clipped into the solid accent capsule, so it reads in the accent's ink.
-    val color = if (active) tokens.colors.onAccent else tokens.colors.textSecondary
+    val ascii = tokens.style == NuvioVisualStyle.ASCII
+    // Active row is clipped into the selection capsule: soft white on smoky glass, pink in ASCII.
+    val color = when {
+        active && ascii -> tokens.colors.accent
+        active -> tokens.colors.textPrimary
+        else -> tokens.colors.textMuted
+    }
+    val labelBase = if (ascii) MaterialTheme.nuvioTypeScale.monoCaption else MaterialTheme.nuvioTypeScale.labelXs
     val iconSize = if (compactSize) 22.dp else 24.dp
     val labelHeight = if (compactSize) 14.dp else 16.dp
     val iconModifier = Modifier.size(iconSize)
@@ -79,14 +87,15 @@ internal fun JellyTabRow(
                     }
                     Box(Modifier.height(labelHeight * labelFraction).fillMaxWidth().clipToBounds().alpha(labelFraction)) {
                         Text(
-                            text = item.label,
+                            text = if (ascii) item.label.lowercase() else item.label,
                             color = color,
-                            style = TextStyle(
-                                fontSize = if (compactSize) 10.sp else 11.sp,
-                                lineHeight = if (compactSize) 14.sp else 16.sp,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                                letterSpacing = 0.2.sp,
-                                textAlign = TextAlign.Center,
+                            style = labelBase.merge(
+                                TextStyle(
+                                    fontSize = if (compactSize) 10.sp else 11.sp,
+                                    lineHeight = if (compactSize) 14.sp else 16.sp,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                ),
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

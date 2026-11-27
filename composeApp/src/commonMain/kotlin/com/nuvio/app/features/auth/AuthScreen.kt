@@ -112,11 +112,11 @@ import nuvio.composeapp.generated.resources.compose_auth_terms_prefix
 import nuvio.composeapp.generated.resources.compose_auth_welcome_back
 import org.jetbrains.compose.resources.stringResource
 
-internal val AuthTextPrimary = Color(0xFFF4F2F4)
-internal val AuthTextSecondary = Color(0xFFA8A5AC)
-private val AuthTextMuted = Color(0xFF7E7B83)
-private val AuthPrimaryButtonBackground = Color(0xFFF4F2F4)
-private val AuthPrimaryButtonText = Color(0xFF141216)
+internal val AuthTextPrimary = Color(0xFFEEF1F5)
+internal val AuthTextSecondary = Color(0xFFA6ADB8)
+private val AuthTextMuted = Color(0xFF757D89)
+private val AuthPrimaryButtonBackground = Color(0xFFEEF1F5)
+private val AuthPrimaryButtonText = Color(0xFF0C0F13)
 internal val AuthFieldBackground = Color.White.copy(alpha = 0.04f)
 private val AuthFieldBackgroundMobile = Color.White.copy(alpha = 0.035f)
 internal val AuthFieldBorder = Color.White.copy(alpha = 0.08f)
@@ -1148,25 +1148,25 @@ private fun Modifier.authGradientBackground(largeScreen: Boolean): Modifier = dr
     )
     val colorStops = if (largeScreen) {
         arrayOf(
-            0f to Color(0xFF3A1A2A),
-            0.14f to Color(0xFF3A1A2A),
-            0.26f to Color(0xFF2A1520),
-            0.36f to Color(0xFF1D1218),
-            0.48f to Color(0xFF151215),
-            0.60f to Color(0xFF121114),
-            0.70f to Color(0xFF121114),
-            1f to Color(0xFF121114),
+            0f to Color(0xFF222C38),
+            0.14f to Color(0xFF222C38),
+            0.26f to Color(0xFF1A222C),
+            0.36f to Color(0xFF141A21),
+            0.48f to Color(0xFF0F1318),
+            0.60f to Color(0xFF0B0D10),
+            0.70f to Color(0xFF0B0D10),
+            1f to Color(0xFF0B0D10),
         )
     } else {
         arrayOf(
-            0f to Color(0xFF3A1A2A),
-            0.12f to Color(0xFF3A1A2A),
-            0.24f to Color(0xFF2A1520),
-            0.34f to Color(0xFF1D1218),
-            0.44f to Color(0xFF151215),
-            0.58f to Color(0xFF121114),
-            0.64f to Color(0xFF121114),
-            1f to Color(0xFF121114),
+            0f to Color(0xFF222C38),
+            0.12f to Color(0xFF222C38),
+            0.24f to Color(0xFF1A222C),
+            0.34f to Color(0xFF141A21),
+            0.44f to Color(0xFF0F1318),
+            0.58f to Color(0xFF0B0D10),
+            0.64f to Color(0xFF0B0D10),
+            1f to Color(0xFF0B0D10),
         )
     }
     val brush = Brush.linearGradient(

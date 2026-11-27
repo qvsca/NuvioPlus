@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -224,7 +225,7 @@ internal fun FoldControls(
                     icon = Icons.Rounded.Groups,
                     description = stringResource(Res.string.party_title),
                     onClick = interact(onPartyClick),
-                    tint = if (partyActive) MaterialTheme.colorScheme.primary else Color.White,
+                    tint = if (partyActive) MaterialTheme.nuvio.colors.accent else playerInk(),
                 )
             }
         }
@@ -246,7 +247,7 @@ internal fun FoldControls(
                 Icon(
                     imageVector = Icons.Rounded.Replay10,
                     contentDescription = stringResource(Res.string.compose_player_seek_back_10),
-                    tint = Color.White,
+                    tint = playerInk(),
                     modifier = Modifier.size(NuvioTokens.Icon.xl),
                 )
             }
@@ -256,7 +257,7 @@ internal fun FoldControls(
                 background = MaterialTheme.themePalette.accentBrush(),
             ) {
                 if (playbackSnapshot.isLoading) {
-                    NuvioLoadingIndicator(color = Color.White, modifier = Modifier.size(NuvioTokens.Icon.xxl))
+                    NuvioLoadingIndicator(color = playerInk(), modifier = Modifier.size(NuvioTokens.Icon.xxl))
                 } else {
                     Icon(
                         painter = appIconPainter(
@@ -265,7 +266,7 @@ internal fun FoldControls(
                         contentDescription = stringResource(
                             if (playbackSnapshot.isPlaying) Res.string.compose_action_pause else Res.string.detail_btn_play,
                         ),
-                        tint = Color.White,
+                        tint = playerInk(),
                         modifier = Modifier.size(NuvioTokens.Icon.xxl),
                     )
                 }
@@ -274,7 +275,7 @@ internal fun FoldControls(
                 Icon(
                     imageVector = Icons.Rounded.Forward10,
                     contentDescription = stringResource(Res.string.compose_player_seek_forward_10),
-                    tint = Color.White,
+                    tint = playerInk(),
                     modifier = Modifier.size(NuvioTokens.Icon.xl),
                 )
             }
@@ -344,7 +345,7 @@ private fun IconTile(
     icon: ImageVector,
     description: String,
     onClick: () -> Unit,
-    tint: Color = Color.White,
+    tint: Color = playerInk(),
 ) {
     Tile(onClick = onClick, modifier = Modifier.size(RowHeight)) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(NuvioTokens.Icon.lg))
@@ -370,7 +371,7 @@ private fun NowPlayingTile(
                 Text(
                     text = title,
                     style = typeScale.bodyMd.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White,
+                    color = playerInk(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -380,7 +381,7 @@ private fun NowPlayingTile(
                     Text(
                         text = if (displayEpisodeTitle.isNullOrBlank()) episodeCode else "$episodeCode • $displayEpisodeTitle",
                         style = typeScale.labelSm,
-                        color = Color.White.copy(alpha = 0.64f),
+                        color = playerInk(0.64f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -394,7 +395,7 @@ private fun NowPlayingTile(
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
                         contentDescription = stringResource(Res.string.player_next_episode),
-                        tint = Color.White,
+                        tint = playerInk(),
                         modifier = Modifier.size(NuvioTokens.Icon.lg),
                     )
                 }
@@ -408,15 +409,15 @@ private fun ActionTile(action: PlayerControlAction, onClick: () -> Unit) {
     Tile(onClick = onClick, modifier = Modifier.width(92.dp).height(76.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (action.painter != null) {
-                Icon(action.painter, null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.md))
+                Icon(action.painter, null, tint = playerInk(), modifier = Modifier.size(NuvioTokens.Icon.md))
             } else if (action.icon != null) {
-                Icon(action.icon, null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.md))
+                Icon(action.icon, null, tint = playerInk(), modifier = Modifier.size(NuvioTokens.Icon.md))
             }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = action.description,
                 style = MaterialTheme.nuvioTypeScale.labelSm.copy(fontSize = 11.sp, lineHeight = 13.sp),
-                color = Color.White.copy(alpha = 0.8f),
+                color = playerInk(0.8f),
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -431,7 +432,7 @@ private fun TimeLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.nuvioTypeScale.labelSm,
-        color = Color.White.copy(alpha = 0.85f),
+        color = playerInk(0.85f),
         maxLines = 1,
         modifier = modifier,
     )
@@ -452,12 +453,12 @@ internal fun FoldLockedControls(
                 modifier = Modifier.padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.LockOpen, null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.lg))
+                Icon(Icons.Rounded.LockOpen, null, tint = playerInk(), modifier = Modifier.size(NuvioTokens.Icon.lg))
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = label,
                     style = MaterialTheme.nuvioTypeScale.bodyMd.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White,
+                    color = playerInk(),
                 )
             }
         }
@@ -553,7 +554,7 @@ private fun LevelTile(
         ) {
             TimeLabel("${(fraction * 100).roundToInt()}")
             Spacer(Modifier.weight(1f))
-            Icon(icon(fraction), null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.md))
+            Icon(icon(fraction), null, tint = playerInk(), modifier = Modifier.size(NuvioTokens.Icon.md))
         }
     }
 }

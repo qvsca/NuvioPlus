@@ -114,14 +114,15 @@ private fun ChapterRow(
     onClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val accent = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(12.dp)
+    val rowColors = playerMenuColors(isCurrent)
+    val accent = rowColors.content
+    val shape = playerRowShape()
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(tokens.colors.surfaceCard)
-            .then(if (isCurrent) Modifier.border(2.dp, tokens.colors.focusRing, shape) else Modifier)
+            .background(if (isCurrent) rowColors.container else Color.White.copy(alpha = 0.035f))
+            .then(if (isCurrent) Modifier.border(1.dp, accent.copy(alpha = 0.4f), shape) else Modifier)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
@@ -140,7 +141,7 @@ private fun ChapterRow(
                 } else {
                     Text(
                         text = number.toString(),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = playerTimeStyle(MaterialTheme.typography.labelLarge),
                         color = tokens.colors.textMuted,
                     )
                 }
@@ -155,7 +156,7 @@ private fun ChapterRow(
             )
             Text(
                 text = formatPlaybackTime(chapter.startMs),
-                style = MaterialTheme.typography.bodyMedium,
+                style = playerTimeStyle(MaterialTheme.typography.bodyMedium),
                 color = tokens.colors.textSecondary,
             )
         }
@@ -170,14 +171,14 @@ private fun ChapterRow(
                     modifier = Modifier
                         .weight(1f)
                         .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White.copy(alpha = 0.2f)),
+                        .clip(playerChipShape())
+                        .background(Color.White.copy(alpha = 0.16f)),
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth(progress)
-                            .background(accent),
+                            .background(playerProgressBrush()),
                     )
                 }
                 Text(

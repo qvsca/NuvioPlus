@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -54,11 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.AppIconResource
-import com.nuvio.app.core.ui.NuvioPanel
 import com.nuvio.app.core.ui.NuvioMotion
 import com.nuvio.app.core.ui.appIconPainter
 import com.nuvio.app.core.ui.nuvio
-import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.nuvioGlass
+import com.nuvio.app.core.ui.isAscii
 import com.nuvio.app.core.ui.nuvioPressScale
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
@@ -100,6 +102,7 @@ fun DetailActionButtons(
     val buttonHeight = if (isTablet) 56.dp else 52.dp
     val hapticFeedback = LocalHapticFeedback.current
     val playInteraction = remember { MutableInteractionSource() }
+    val ascii = MaterialTheme.isAscii
     val actions = listOfNotNull(pinnedAction) + secondaryActions
 
     Row(
@@ -115,8 +118,17 @@ fun DetailActionButtons(
                 .weight(1f)
                 .height(buttonHeight)
                 .nuvioPressScale(playInteraction)
-                .clip(CircleShape)
-                .background(if (playEnabled) tokens.colors.textPrimary else tokens.colors.surfaceCard)
+                // The continue button is frosted light glass over the artwork (Cinematic) or a pink frame (ASCII).
+                .nuvioGlass(
+                    tokens.shapes.button,
+                    tint = when {
+                        !playEnabled -> tokens.colors.surfaceCard
+                        ascii -> tokens.colors.accent.copy(alpha = 0.14f)
+                        else -> Color.White.copy(alpha = 0.16f)
+                    },
+                )
+                .border(1.dp, if (ascii) tokens.colors.accent.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.2f), tokens.shapes.button)
+                .clip(tokens.shapes.button)
                 .combinedClickable(
                     enabled = playEnabled,
                     interactionSource = playInteraction,
@@ -128,7 +140,11 @@ fun DetailActionButtons(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val contentColor = if (playEnabled) tokens.colors.textInverse else tokens.colors.textDisabled
+            val contentColor = when {
+                !playEnabled -> tokens.colors.textDisabled
+                ascii -> tokens.colors.accent
+                else -> tokens.colors.textPrimary
+            }
             Icon(
                 painter = playPainter,
                 contentDescription = null,
@@ -234,7 +250,7 @@ private fun DetailIconAction(
     val tokens = MaterialTheme.nuvio
     val interactionSource = remember { MutableInteractionSource() }
     val fill by animateColorAsState(
-        targetValue = if (active) tokens.colors.accent else NuvioPanel.Fill,
+        targetValue = if (active) tokens.colors.accent else tokens.surfaces.overVideo,
         animationSpec = tween(tokens.motion.normalMillis, easing = tokens.motion.standard),
         label = "detail_action_fill",
     )
@@ -262,7 +278,8 @@ private fun DetailIconAction(
                 scaleY = pop.value
             }
             .nuvioPressScale(interactionSource)
-            .nuvioPanel(CircleShape, fill = fill)
+            .nuvioGlass(tokens.shapes.button, tint = fill)
+            .clip(tokens.shapes.button)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,

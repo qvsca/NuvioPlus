@@ -60,17 +60,17 @@ internal fun SubtitleAppearanceControls(
         }
         SubtitleStyleSection(stringResource(Res.string.subtitle_font)) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(playerRowShape())
                     .clickable { showFonts = true }.padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     subtitleFontLabel(style.appearance.fontId),
-                    modifier = Modifier.weight(1f), color = Color.White,
+                    modifier = Modifier.weight(1f), color = playerInk(),
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Color.White.copy(alpha = 0.7f))
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = playerInk(0.7f))
             }
         }
         SubtitleValueControl(
@@ -158,15 +158,15 @@ private fun SubtitleToggleControl(title: String, checked: Boolean, onCheckedChan
     val tokens = MaterialTheme.nuvio
     SubtitleStyleSection(title) {
         Box(
-            Modifier.clip(RoundedCornerShape(12.dp))
-                .background(if (checked) tokens.colors.accent else Color.White.copy(alpha = 0.08f))
+            Modifier.clip(playerRowShape())
+                .background(if (checked) playerMenuColors(true).container else playerMenuColors(false).chip)
                 .semantics { contentDescription = title }
                 .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Text(
                 stringResource(if (checked) Res.string.compose_action_on else Res.string.compose_action_off),
-                color = if (checked) tokens.colors.onAccent else Color.White,
+                color = playerMenuColors(checked).content,
                 style = MaterialTheme.typography.labelLarge,
             )
         }

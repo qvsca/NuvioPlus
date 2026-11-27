@@ -145,10 +145,8 @@ fun NuvioNavigationBar(
         val pillModifier = Modifier
             .padding(horizontal = horizontalPadding)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NuvioTokens.Radius.full))
-            // Opaque charcoal dock with a thin cool-grey edge; no backdrop blur.
-            .background(NuvioPanel.Fill)
-            .border(NuvioTokens.Border.thin, SurfaceEdge, RoundedCornerShape(NuvioTokens.Radius.full))
+            .nuvioGlass(MaterialTheme.nuvio.components.navItemShape.let { if (MaterialTheme.isAscii) it else RoundedCornerShape(NuvioTokens.Radius.full) }, hazeState = hazeState)
+            .asciiFrame(arm = 8.dp)
 
         Box(modifier = pillModifier) {
             Row(
@@ -409,7 +407,7 @@ fun NuvioClassicNavigationBar(
     content: @Composable NuvioNavigationBarScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().background(tokens.surfaces.panelFill)) {
         androidx.compose.material3.HorizontalDivider(
             thickness = NuvioTokens.Space.hairline,
             color = tokens.colors.borderDefault,

@@ -1,7 +1,5 @@
 package com.nuvio.app.features.player
 
-import com.nuvio.app.core.ui.nuvioPanel
-import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -180,11 +178,9 @@ fun SubtitleModal(
                 modifier = Modifier.align(Alignment.BottomStart),
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                Text(
+                PlayerMenuHeading(
                     text = stringResource(Res.string.compose_player_subtitles),
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = 12.dp),
+                    modifier = Modifier.padding(bottom = 14.dp),
                 )
 
                 Row(
@@ -337,18 +333,11 @@ private fun SubtitleRail(
     Column(
         modifier = Modifier
             .width(width)
-            .nuvioPanel(RoundedCornerShape(22.dp), fill = NuvioPanel.Raised)
+            .playerMenuSurface()
             .padding(horizontal = 10.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = title,
-            modifier = Modifier.padding(horizontal = 6.dp),
-            color = tokens.colors.textMuted,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        PlayerMenuTitle(text = title, modifier = Modifier.padding(horizontal = 6.dp))
         content()
     }
 }
@@ -360,6 +349,7 @@ private fun SubtitleLanguageRow(
     onClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    val colors = playerMenuColors(selected)
     val label = when (item.key) {
         SubtitleOffLanguageKey -> stringResource(Res.string.compose_player_none)
         SubtitleUnknownLanguageKey -> stringResource(Res.string.subtitle_language_unknown)
@@ -369,8 +359,8 @@ private fun SubtitleLanguageRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) tokens.colors.accent else Color.Transparent)
+            .clip(playerRowShape())
+            .background(colors.container)
             .clickableIncludingFlingStop(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -379,7 +369,7 @@ private fun SubtitleLanguageRow(
         Text(
             text = label,
             modifier = Modifier.weight(1f, fill = false),
-            color = if (selected) tokens.colors.onAccent else Color.White,
+            color = colors.content,
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -389,14 +379,11 @@ private fun SubtitleLanguageRow(
                 text = item.count.toString(),
                 modifier = Modifier
                     .padding(start = 6.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(
-                        if (selected) Color.White.copy(alpha = 0.18f)
-                        else tokens.colors.accent.copy(alpha = 0.85f),
-                    )
+                    .clip(playerChipShape())
+                    .background(colors.chip)
                     .padding(horizontal = 8.dp, vertical = 3.dp),
-                color = tokens.colors.onAccent,
-                style = MaterialTheme.typography.labelSmall,
+                color = colors.chipContent,
+                style = playerTimeStyle(MaterialTheme.typography.labelSmall),
             )
         }
     }
@@ -437,12 +424,13 @@ private fun SubtitleOptionRow(
             metadata = (option.subtitle.label ?: option.subtitle.display).takeIf { it.isNotBlank() && it != title }
         }
     }
+    val colors = playerMenuColors(selected)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) tokens.colors.accent else Color.Transparent)
+            .clip(playerRowShape())
+            .background(colors.container)
             .clickableIncludingFlingStop(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -472,7 +460,7 @@ private fun SubtitleOptionRow(
                 Text(
                     text = title,
                     modifier = Modifier.weight(1f, fill = false),
-                    color = if (selected) tokens.colors.onAccent else Color.White,
+                    color = colors.content,
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -484,7 +472,7 @@ private fun SubtitleOptionRow(
             metadata?.let {
                 Text(
                     text = it,
-                    color = if (selected) tokens.colors.onAccent.copy(alpha = 0.72f) else tokens.colors.textMuted,
+                    color = colors.secondary,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -492,14 +480,7 @@ private fun SubtitleOptionRow(
             }
         }
         if (selected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = tokens.colors.onAccent,
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(20.dp),
-            )
+            PlayerSelectionMark()
         }
     }
 }
@@ -510,28 +491,18 @@ private fun SubtitleSourceChip(
     selected: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(999.dp)
+    val colors = playerMenuColors(selected)
+    val shape = playerChipShape()
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                if (selected) tokens.colors.onAccent.copy(alpha = 0.14f)
-                else Color.White.copy(alpha = 0.08f),
-            )
-            .then(
-                if (selected) {
-                    Modifier.border(1.dp, tokens.colors.onAccent.copy(alpha = 0.22f), shape)
-                } else {
-                    Modifier
-                },
-            )
+            .background(colors.chip)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
             text = label,
-            color = if (selected) tokens.colors.onAccent.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.78f),
+            color = colors.chipContent,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -544,20 +515,17 @@ private fun SubtitleFormatChip(
     label: String,
     selected: Boolean,
 ) {
-    val tokens = MaterialTheme.nuvio
+    val colors = playerMenuColors(selected)
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(
-                if (selected) tokens.colors.onAccent.copy(alpha = 0.14f)
-                else Color.White.copy(alpha = 0.08f),
-            )
+            .clip(playerChipShape())
+            .background(colors.chip)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
             text = label,
-            color = if (selected) tokens.colors.onAccent.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.78f),
+            color = colors.chipContent,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
         )
@@ -574,7 +542,7 @@ private fun SubtitleRailEmptyState(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(playerRowShape())
             .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
             .padding(horizontal = 6.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

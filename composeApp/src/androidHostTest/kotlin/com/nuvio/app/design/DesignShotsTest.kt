@@ -1,5 +1,6 @@
 package com.nuvio.app.design
 
+import com.nuvio.app.core.ui.nuvioBackground
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -66,10 +67,14 @@ class DesignShotsTest {
 
     private val outDir = File(System.getProperty("user.dir"), "build/design-shots").apply { mkdirs() }
 
+    // Render either visual style: NUVIO_SHOT_STYLE=ascii writes *-ascii.png beside the cinematic shots.
+    private val style = com.nuvio.app.core.ui.NuvioVisualStyle.fromKey(System.getenv("NUVIO_SHOT_STYLE"))
+    private val suffix = if (style == com.nuvio.app.core.ui.NuvioVisualStyle.ASCII) "-ascii" else ""
+
     @Test fun home() {
         val items = (0 until 5).map { sampleMeta(it) }
         shot("home") {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Box(Modifier.fillMaxSize().nuvioBackground(com.nuvio.app.core.ui.NuvioAtmosphere.Home)) {
                 HomeHeroSection(items = items, viewportHeight = 891.dp, onItemClick = {})
                 Dock(Modifier.align(Alignment.BottomCenter))
             }
@@ -163,7 +168,7 @@ class DesignShotsTest {
     @Test fun brandAndSettings() {
         shot("settings") {
             Column(
-                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp),
+                Modifier.fillMaxSize().nuvioBackground(com.nuvio.app.core.ui.NuvioAtmosphere.Settings).padding(20.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(22.dp),
             ) {
                 com.nuvio.app.features.settings.AppBrandWordmark(Modifier.height(44.dp))
@@ -199,9 +204,10 @@ class DesignShotsTest {
     }
 
     @Test fun intro() {
+        com.nuvio.app.NuvioIntroSession.started = false
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            NuvioTheme {
+            NuvioTheme(visualStyle = style) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     androidx.compose.material3.Text("Home", Modifier.padding(40.dp), color = MaterialTheme.colorScheme.onBackground)
                     com.nuvio.app.NuvioIntroHost()
@@ -229,14 +235,14 @@ class DesignShotsTest {
         frames.forEachIndexed { i, frame ->
             canvas.drawBitmap(Bitmap.createScaledBitmap(frame, w, h, true), (i % 3 * w).toFloat(), (i / 3 * h).toFloat(), null)
         }
-        File(outDir, "intro.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(outDir, "intro$suffix.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test fun browse() {
         val items = (0 until 5).map { sampleMeta(it) }
         shot("browse") {
             Column(
-                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(top = 48.dp),
+                Modifier.fillMaxSize().nuvioBackground(com.nuvio.app.core.ui.NuvioAtmosphere.Home).padding(top = 48.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp),
             ) {
                 NuvioShelfSection(
@@ -270,6 +276,132 @@ class DesignShotsTest {
         }
     }
 
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    @Test fun subtitles() {
+        val frame = art("frame", 1600, 900, 5)
+        shot("menu-subtitles") {
+            Box(Modifier.fillMaxSize()) {
+                coil3.compose.AsyncImage(
+                    model = frame,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+                com.nuvio.app.features.player.SubtitleModal(
+                    visible = true,
+                    subtitleTracks = listOf(
+                        com.nuvio.app.features.player.SubtitleTrack(0, "s0", "English", "en"),
+                        com.nuvio.app.features.player.SubtitleTrack(1, "s1", "English SDH", "en"),
+                        com.nuvio.app.features.player.SubtitleTrack(2, "s2", "Français", "fr"),
+                        com.nuvio.app.features.player.SubtitleTrack(3, "s3", "Deutsch", "de"),
+                    ),
+                    selectedSubtitleIndex = 0,
+                    addonSubtitles = emptyList(),
+                    selectedAddonSubtitleId = null,
+                    isLoadingAddonSubtitles = false,
+                    preferredSubtitleLanguage = "en",
+                    secondaryPreferredSubtitleLanguage = null,
+                    subtitleStyle = com.nuvio.app.features.player.SubtitleStyleState(),
+                    subtitleDelayMs = 0,
+                    selectedAddonSubtitle = null,
+                    subtitleAutoSyncState = com.nuvio.app.features.player.SubtitleAutoSyncUiState(),
+                    onBuiltInTrackSelected = {},
+                    onAddonSubtitleSelected = {},
+                    onFetchAddonSubtitles = {},
+                    onStyleChanged = {},
+                    onSubtitleDelayChanged = {},
+                    onSubtitleDelayReset = {},
+                    onAutoSyncCapture = {},
+                    onAutoSyncCueSelected = {},
+                    onAutoSyncReload = {},
+                    onDismiss = {},
+                )
+            }
+        }
+    }
+
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    @Test fun audio() {
+        val frame = art("frame", 1600, 900, 5)
+        shot("menu-audio") {
+            Box(Modifier.fillMaxSize()) {
+                coil3.compose.AsyncImage(
+                    model = frame,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+                com.nuvio.app.features.player.AudioTrackModal(
+                    visible = true,
+                    audioTracks = listOf(
+                        com.nuvio.app.features.player.AudioTrack(0, "a0", "English 5.1", "en"),
+                        com.nuvio.app.features.player.AudioTrack(1, "a1", "English Stereo", "en"),
+                        com.nuvio.app.features.player.AudioTrack(2, "a2", "Español", "es"),
+                    ),
+                    selectedIndex = 0,
+                    onTrackSelected = {},
+                    onDismiss = {},
+                    showAudioDelay = true,
+                    audioDelayMs = 120,
+                )
+            }
+        }
+    }
+
+    @Test fun appearance() {
+        com.nuvio.app.features.settings.ThemeSettingsStorage.initialize(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+        )
+        com.nuvio.app.features.settings.ThemeSettingsRepository.setVisualStyle(style)
+        shot("appearance") {
+            Column(
+                Modifier.fillMaxSize().nuvioBackground(com.nuvio.app.core.ui.NuvioAtmosphere.Settings).padding(20.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(22.dp),
+            ) {
+                com.nuvio.app.core.ui.NuvioScreenHeader(title = "Appearance", includeStatusBarPadding = false)
+                com.nuvio.app.features.settings.SettingsSection(title = "DISPLAY", isTablet = false) {
+                    com.nuvio.app.features.settings.SettingsGroup(isTablet = false) {
+                        com.nuvio.app.features.settings.SettingsSwitchRow(
+                            title = "AMOLED black",
+                            description = "Pure black backgrounds",
+                            checked = false,
+                            isTablet = false,
+                            onCheckedChange = {},
+                        )
+                    }
+                }
+                com.nuvio.app.features.settings.SettingsSection(title = "NUVIO+", isTablet = false) {
+                    com.nuvio.app.features.settings.NuvioPlusStyleCard(isTablet = false)
+                }
+            }
+        }
+    }
+
+    @Test fun profiles() {
+        val field = com.nuvio.app.features.profiles.ProfileRepository::class.java.getDeclaredField("_state")
+        field.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val state = field.get(com.nuvio.app.features.profiles.ProfileRepository)
+            as kotlinx.coroutines.flow.MutableStateFlow<com.nuvio.app.features.profiles.ProfileState>
+        val profiles = listOf("Alex", "Sam", "Jordan", "Kids").mapIndexed { index, name ->
+            com.nuvio.app.features.profiles.NuvioProfile(
+                profileIndex = index + 1,
+                name = name,
+                avatarColorHex = listOf("#7F93AE", "#C9A27E", "#8FB5A5", "#B48EAD")[index],
+                pinEnabled = index == 1,
+            )
+        }
+        state.value = com.nuvio.app.features.profiles.ProfileState(profiles = profiles, activeProfile = profiles[0], isLoaded = true)
+        shot("profiles") {
+            com.nuvio.app.features.profiles.ProfileSelectionScreen(
+                onProfileSelected = {},
+                onEditProfile = {},
+                onAddProfile = {},
+                activeProfileIndex = 1,
+            )
+        }
+    }
+
     @Composable
     private fun Dock(modifier: Modifier) {
         FloatingNavigationBar(
@@ -286,7 +418,7 @@ class DesignShotsTest {
     private fun shot(name: String, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            NuvioTheme {
+            NuvioTheme(visualStyle = style) {
                 // Same dock inset the tabs host provides in the app, so bottom chrome lays out truthfully.
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.nuvio.app.core.ui.LocalNuvioBottomNavigationOverlayPadding provides 72.dp,
@@ -300,7 +432,7 @@ class DesignShotsTest {
             compose.mainClock.advanceTimeBy(100)
         }
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-        File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(outDir, "$name$suffix.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun sampleMeta(i: Int) = MetaPreview(

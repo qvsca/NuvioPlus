@@ -3,6 +3,7 @@ package com.nuvio.app.features.settings
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.CustomThemeColors
 import com.nuvio.app.core.ui.NativeTabBridge
+import com.nuvio.app.core.ui.NuvioVisualStyle
 import com.nuvio.app.core.ui.ThemeColors
 import com.nuvio.app.features.membership.MemberAccessRepository
 import com.nuvio.app.features.membership.availableAppThemes
@@ -43,6 +44,9 @@ object ThemeSettingsRepository {
     private val _navBarGlowEnabled = MutableStateFlow(true)
     val navBarGlowEnabled: StateFlow<Boolean> = _navBarGlowEnabled.asStateFlow()
 
+    private val _visualStyle = MutableStateFlow(NuvioVisualStyle.CINEMATIC)
+    val visualStyle: StateFlow<NuvioVisualStyle> = _visualStyle.asStateFlow()
+
     private var hasLoaded = false
     private var observesMembership = false
 
@@ -69,6 +73,7 @@ object ThemeSettingsRepository {
         _selectedAppLanguage.value = AppLanguage.DEVICE
         _navBarGlowEnabled.value = true
         _navBarStyle.value = NavBarStyle.ADAPTIVE
+        _visualStyle.value = NuvioVisualStyle.CINEMATIC
     }
 
     private fun loadFromDisk() {
@@ -95,6 +100,7 @@ object ThemeSettingsRepository {
         _selectedAppLanguage.value = appLanguage
         _navBarGlowEnabled.value = ThemeSettingsStorage.loadNavBarGlowEnabled() ?: true
         _navBarStyle.value = NavBarStyle.fromKey(ThemeSettingsStorage.loadNavBarStyle())
+        _visualStyle.value = NuvioVisualStyle.fromKey(ThemeSettingsStorage.loadVisualStyle())
     }
 
     fun setTheme(theme: AppTheme) {
@@ -153,6 +159,13 @@ object ThemeSettingsRepository {
         if (_navBarGlowEnabled.value == enabled) return
         _navBarGlowEnabled.value = enabled
         ThemeSettingsStorage.saveNavBarGlowEnabled(enabled)
+    }
+
+    fun setVisualStyle(style: NuvioVisualStyle) {
+        ensureLoaded()
+        if (_visualStyle.value == style) return
+        _visualStyle.value = style
+        ThemeSettingsStorage.saveVisualStyle(style.key)
     }
 
     private fun observeMembership() {

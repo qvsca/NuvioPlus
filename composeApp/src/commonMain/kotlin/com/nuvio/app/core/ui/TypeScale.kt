@@ -17,6 +17,9 @@ data class NuvioTypeScale(
     val titleLg: TextStyle,
     val displaySm: TextStyle,
     val displayMd: TextStyle,
+    /** Monospaced decorative labels (ASCII headers, frames, timecodes). Never for titles or body copy. */
+    val monoLabel: TextStyle = labelSm,
+    val monoCaption: TextStyle = labelXs,
 )
 
 internal val LocalNuvioTypeScale = staticCompositionLocalOf {
@@ -36,4 +39,5 @@ internal val LocalNuvioTypeScale = staticCompositionLocalOf {
 
 val MaterialTheme.nuvioTypeScale: NuvioTypeScale
     @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
     get() = LocalNuvioTypeScale.current

@@ -80,7 +80,7 @@ fun SubtitleStylePanel(
         if (showHeader) {
             Text(
                 text = stringResource(Res.string.compose_player_style),
-                color = Color.White,
+                color = playerInk(),
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -122,10 +122,10 @@ fun SubtitleStylePanel(
 
         Text(
             text = stringResource(Res.string.subtitle_reset_appearance),
-            modifier = Modifier.clip(RoundedCornerShape(12.dp))
+            modifier = Modifier.clip(playerRowShape())
                 .clickable { onStyleChanged(style.resetAppearance()) }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            color = Color.White,
+            color = playerInk(),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -142,7 +142,7 @@ internal fun SubtitleStyleSection(
     ) {
         Text(
             text = title,
-            color = Color.White,
+            color = playerInk(),
             style = MaterialTheme.typography.bodyMedium,
         )
         content()
@@ -177,14 +177,14 @@ internal fun SubtitleStyleStepper(
         Box(
             modifier = Modifier
                 .widthIn(min = valueWidth)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.06f))
+                .clip(playerRowShape())
+                .background(playerMenuColors(false).chip)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = value,
-                color = Color.White,
+                color = playerInk(),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -231,8 +231,8 @@ private fun SubtitleStepperButton(
     Box(
         modifier = Modifier
             .size(40.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .clip(playerRowShape())
+            .background(playerMenuColors(false).chip)
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
@@ -245,7 +245,7 @@ private fun SubtitleStepperButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = playerInk(),
             modifier = Modifier.size(20.dp),
         )
     }
@@ -307,8 +307,8 @@ private fun SubtitleAutoSyncSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .clip(playerRowShape())
+                    .background(playerMenuColors(false).chip)
                     .clickable { onCueSelected(cue) }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -323,7 +323,7 @@ private fun SubtitleAutoSyncSection(
                 Text(
                     text = cue.text,
                     modifier = Modifier.weight(1f),
-                    color = Color.White,
+                    color = playerInk(),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -344,14 +344,14 @@ internal fun SubtitleTextAction(
     Box(
         modifier = Modifier
             .alpha(if (enabled) 1f else tokens.opacity.disabled)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .clip(playerRowShape())
+            .background(playerMenuColors(false).chip)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
             text = label,
-            color = Color.White,
+            color = playerInk(),
             style = MaterialTheme.typography.labelLarge,
         )
     }
@@ -361,7 +361,7 @@ internal fun SubtitleTextAction(
 private fun SubtitleHelperText(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.7f),
+        color = playerInk(0.7f),
         style = MaterialTheme.typography.bodySmall,
     )
 }

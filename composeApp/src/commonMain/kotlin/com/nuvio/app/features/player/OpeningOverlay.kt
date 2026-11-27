@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.NuvioAtmosphere
+import com.nuvio.app.core.ui.nuvioBackground
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -88,8 +90,9 @@ internal fun OpeningOverlay(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .nuvioBackground(NuvioAtmosphere.Player),
     ) {
+        val scrim = playerScrimColor()
         val logoWidth = minOf(320.dp, maxWidth - 48.dp)
         val logoHeight = minOf(180.dp, maxHeight * 0.4f)
         val titleFontSize = if (maxWidth < 600.dp) 30.sp else 42.sp
@@ -107,10 +110,10 @@ internal fun OpeningOverlay(
                     .background(
                         Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0f to Color.Black.copy(alpha = 0.3f),
-                                0.35f to Color.Black.copy(alpha = 0.6f),
-                                0.7f to Color.Black.copy(alpha = 0.8f),
-                                1f to Color.Black.copy(alpha = 0.9f),
+                                0f to scrim.copy(alpha = 0.35f),
+                                0.35f to scrim.copy(alpha = 0.62f),
+                                0.7f to scrim.copy(alpha = 0.82f),
+                                1f to scrim.copy(alpha = 0.92f),
                             ),
                         ),
                     ),
@@ -123,9 +126,10 @@ internal fun OpeningOverlay(
                 .align(Alignment.TopEnd)
                 .padding(LocalVerticalBarPadding.current)
                 .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
-                .padding(top = 20.dp, start = horizontalSafePadding, end = horizontalSafePadding + 20.dp),
-            containerColor = Color.Black.copy(alpha = 0.3f),
-            contentColor = Color.White,
+                .padding(top = 20.dp, start = horizontalSafePadding, end = horizontalSafePadding + 20.dp)
+                .playerControlSurface(),
+            containerColor = Color.Transparent,
+            contentColor = playerInk(),
             buttonSize = 44.dp,
             iconSize = 24.dp,
             contentDescription = stringResource(Res.string.compose_player_close),
@@ -186,7 +190,7 @@ internal fun OpeningOverlay(
                     } else if (!title.isNullOrBlank()) {
                         Text(
                             text = title,
-                            color = Color.White,
+                            color = playerInk(),
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             style = MaterialTheme.nuvioTypeScale.displayMd.copy(
@@ -222,7 +226,7 @@ internal fun OpeningOverlay(
                             if (loadingMessage != null) {
                                 Text(
                                     text = loadingMessage,
-                                    color = Color.White.copy(alpha = 0.72f),
+                                    color = playerInk(0.72f),
                                     textAlign = TextAlign.Center,
                                     maxLines = 2,
                                     style = MaterialTheme.typography.labelMedium,
@@ -239,19 +243,13 @@ internal fun OpeningOverlay(
                             modifier = Modifier
                                 .width(240.dp)
                                 .height(4.dp)
-                                .background(
-                                    color = Color.White.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(2.dp),
-                                ),
+                                .background(color = playerInk(0.16f), shape = playerChipShape()),
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(animatedProgress)
                                     .height(4.dp)
-                                    .background(
-                                        color = Color.White.copy(alpha = 0.85f),
-                                        shape = RoundedCornerShape(2.dp),
-                                    ),
+                                    .background(brush = playerProgressBrush(), shape = playerChipShape()),
                             )
                         }
                     }

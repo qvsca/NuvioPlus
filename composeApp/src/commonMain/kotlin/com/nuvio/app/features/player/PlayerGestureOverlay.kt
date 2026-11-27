@@ -120,7 +120,7 @@ private fun PlayerGestureFeedback(
                         // column evenly on both sides so the bar itself never moves.
                         Text(
                             text = percent.toString(),
-                            color = Color.White,
+                            color = playerInk(),
                             style = MaterialTheme.nuvioTypeScale.bodySm.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 shadow = Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 8f),
@@ -169,7 +169,7 @@ private fun PlayerGestureFeedback(
                     ) {
                         Text(
                             text = message,
-                            color = Color.White,
+                            color = playerInk(),
                             style = MaterialTheme.nuvioTypeScale.bodyLg.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 shadow = shadow,

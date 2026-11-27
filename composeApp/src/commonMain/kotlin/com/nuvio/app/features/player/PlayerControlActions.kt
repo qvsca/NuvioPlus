@@ -1,7 +1,6 @@
 package com.nuvio.app.features.player
 
-import com.nuvio.app.core.ui.nuvioPanel
-import com.nuvio.app.core.ui.NuvioPanel
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,18 +71,18 @@ internal fun PlayerToolbar(
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         NuvioBackButton(
             onClick = onBack,
-            modifier = Modifier.border(1.dp, NuvioPanel.Edge, CircleShape),
-            containerColor = NuvioPanel.OverVideo,
-            contentColor = Color.White,
+            modifier = Modifier.playerControlSurface(),
+            containerColor = Color.Transparent,
+            contentColor = playerInk(),
             buttonSize = 46.dp,
             iconSize = 22.dp,
             contentDescription = stringResource(Res.string.compose_player_close),
         )
         Spacer(Modifier.weight(1f))
-        // One charcoal capsule gathers the session tools instead of loose floating icons.
+        // One glass capsule gathers the session tools instead of loose floating icons.
         Row(
             modifier = Modifier
-                .nuvioPanel(CircleShape, fill = NuvioPanel.OverVideo)
+                .playerControlSurface(playerCapsuleShape())
                 .padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -100,7 +99,7 @@ internal fun PlayerToolbar(
                     description = stringResource(Res.string.party_title),
                     icon = Icons.Rounded.Groups,
                     onClick = onPartyClick,
-                    tint = if (partyActive) MaterialTheme.colorScheme.primary else Color.White,
+                    tint = if (partyActive) MaterialTheme.nuvio.colors.accent else playerInk(),
                     iconSize = 22.dp,
                 )
             }
@@ -169,7 +168,7 @@ internal fun PlayerControlActions(
             Row(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .nuvioPanel(CircleShape, fill = NuvioPanel.OverVideo)
+                    .playerControlSurface(playerCapsuleShape())
                     .horizontalScroll(scrollState)
                     .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -214,12 +213,13 @@ internal fun PlayerControlActions(
             ) {
                 Text(
                     text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime),
-                    style = MaterialTheme.nuvioTypeScale.bodyMd.copy(
-                        fontSize = (metrics.timeSize.value + 2).sp,
-                        fontFeatureSettings = "tnum",
-                        letterSpacing = 0.3.sp,
+                    style = playerTimeStyle(
+                        MaterialTheme.nuvioTypeScale.bodyMd.copy(
+                            fontSize = (metrics.timeSize.value + 2).sp,
+                            letterSpacing = 0.3.sp,
+                        ),
                     ),
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = playerInk(0.92f),
                     maxLines = 1,
                 )
             }
@@ -234,7 +234,7 @@ private fun PlayerAction(
     icon: ImageVector? = null,
     painter: Painter? = null,
     iconSize: Dp = 24.dp,
-    tint: Color = Color.White,
+    tint: Color = playerInk(),
 ) {
     IconButton(onClick = onClick, modifier = Modifier.size(46.dp)) {
         if (painter != null) {

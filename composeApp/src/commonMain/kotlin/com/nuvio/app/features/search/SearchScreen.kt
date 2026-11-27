@@ -1,5 +1,6 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.core.ui.nuvioBackgroundSlice
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.shadow
@@ -264,7 +265,7 @@ fun SearchScreen(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .background(MaterialTheme.colorScheme.background)
+                        .nuvioBackgroundSlice()
                         .nuvioConsumePointerEvents(),
                 )
                 androidx.compose.foundation.layout.Column(

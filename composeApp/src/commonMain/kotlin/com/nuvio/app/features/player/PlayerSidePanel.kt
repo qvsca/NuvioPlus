@@ -1,5 +1,9 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.ui.unit.sp
+import com.nuvio.app.core.ui.nuvioTypeScale
+import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.isAscii
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -90,7 +94,7 @@ internal fun PlayerSidePanel(
                 .then(
                     if (modal) {
                         Modifier
-                            .background(Color.Black.copy(alpha = 0.34f))
+                            .background(playerScrimColor().copy(alpha = 0.4f))
                             .clickable(
                                 interactionSource = backgroundInteraction,
                                 indication = null,
@@ -102,19 +106,18 @@ internal fun PlayerSidePanel(
                 ),
         ) {
             val resolvedWidth = minOf(maxWidth, width)
-            val shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)
+            val shape = if (MaterialTheme.isAscii) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
 
             Column(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .animateEnterExit(
-                        enter = slideInHorizontally(tween(250)) { it * slideDirection },
-                        exit = slideOutHorizontally(tween(200)) { it * slideDirection },
+                        enter = slideInHorizontally(tween(300, easing = NuvioTokens.Motion.emphasized)) { it * slideDirection },
+                        exit = slideOutHorizontally(tween(200, easing = NuvioTokens.Motion.accelerate)) { it * slideDirection },
                     )
                     .width(resolvedWidth)
                     .fillMaxHeight()
-                    .clip(shape)
-                    .background(tokens.colors.surfaceElevated)
+                    .playerMenuSurface(shape)
                     .clickable(
                         interactionSource = panelInteraction,
                         indication = null,
@@ -146,7 +149,7 @@ internal fun PlayerPanelHeader(
                 .weight(1f)
                 .padding(end = 12.dp),
             color = tokens.colors.textPrimary,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.nuvioTypeScale.titleMd.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -169,8 +172,8 @@ internal fun PlayerDialogButton(
     Box(
         modifier = modifier
             .alpha(if (enabled) 1f else tokens.opacity.disabled)
-            .clip(RoundedCornerShape(12.dp))
-            .background(tokens.colors.surfaceCard)
+            .clip(playerRowShape())
+            .background(playerMenuColors(false).chip)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -248,25 +251,29 @@ private fun AddonFilterChip(
     iconModifier: Modifier = Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
+    val menuColors = playerMenuColors(isSelected)
     val containerColor = when {
         hasError -> tokens.colors.danger.copy(alpha = 0.06f)
-        isSelected -> tokens.colors.accent
-        else -> tokens.colors.surfaceCard
+        isSelected -> menuColors.container
+        else -> menuColors.chip
     }
     val contentColor = when {
         hasError -> tokens.colors.danger
-        isSelected -> tokens.colors.onAccent
-        else -> tokens.colors.textSecondary
+        else -> menuColors.content
     }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(playerChipShape())
             .background(containerColor)
             .border(
                 1.dp,
-                if (hasError) tokens.colors.danger.copy(alpha = 0.7f) else tokens.colors.borderDefault,
-                RoundedCornerShape(20.dp),
+                when {
+                    hasError -> tokens.colors.danger.copy(alpha = 0.7f)
+                    isSelected -> menuColors.content.copy(alpha = 0.35f)
+                    else -> tokens.surfaces.edgeColor
+                },
+                playerChipShape(),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),

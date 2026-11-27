@@ -124,18 +124,18 @@ internal fun ParentalGuideOverlay(
                     Text(
                         text = warning.label,
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = playerInk(0.85f),
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text = " · ",
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.4f),
+                        color = playerInk(0.4f),
                     )
                     Text(
                         text = warning.severity,
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = playerInk(0.5f),
                     )
                 }
             }

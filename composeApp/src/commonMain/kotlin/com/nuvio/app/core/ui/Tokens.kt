@@ -7,6 +7,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -349,6 +350,8 @@ data class NuvioComponentTokens(
 
 @Immutable
 data class NuvioThemeTokens(
+    val style: NuvioVisualStyle,
+    val surfaces: NuvioSurfaceTokens,
     val colors: NuvioColorTokens,
     val spacing: NuvioSpacingTokens,
     val shapes: NuvioShapeTokens,
@@ -367,42 +370,50 @@ internal val LocalNuvioThemeTokens = staticCompositionLocalOf {
 
 val MaterialTheme.nuvio: NuvioThemeTokens
     @Composable
-    @Stable
+    @ReadOnlyComposable
     get() = LocalNuvioThemeTokens.current
 
 internal fun defaultNuvioThemeTokens(
     palette: ThemeColorPalette,
     amoled: Boolean,
     colorScheme: ColorScheme?,
+    style: NuvioVisualStyle = NuvioVisualStyle.CINEMATIC,
 ): NuvioThemeTokens {
     val background = if (amoled) Color.Black else palette.background
-    val textPrimary = NuvioTone.Primary
-    val textSecondary = NuvioTone.Secondary
-    val textMuted = NuvioTone.Muted
+    val tone = NuvioStyles.tone(style)
+    val ascii = style == NuvioVisualStyle.ASCII
+    val textPrimary = tone.primary
+    val textSecondary = tone.secondary
+    val textMuted = tone.muted
     val surface = palette.backgroundElevated
     val surfaceCard = palette.backgroundCard
     val accent = palette.secondary
     val accentStrong = palette.secondaryVariant
-    val borderSubtle = NuvioTone.BorderSubtle
-    val borderDefault = NuvioTone.Border
+    val borderSubtle = tone.borderSubtle
+    val borderDefault = tone.border
     val overlayScrim = Color.Black.copy(alpha = NuvioTokens.Opacity.overlayMedium)
 
+    val surfaces = NuvioStyles.surfaces(style, palette, amoled)
+    fun r(cinematic: Dp, asciiRadius: Dp) = RoundedCornerShape(if (ascii) asciiRadius else cinematic)
+
     return NuvioThemeTokens(
+        style = style,
+        surfaces = surfaces,
         colors = NuvioColorTokens(
             background = background,
             backgroundAmoled = Color.Black,
             surface = surface,
             surfaceElevated = surface,
             surfaceCard = surfaceCard,
-            surfaceSheet = surface,
-            surfaceDialog = surface,
+            surfaceSheet = surfaces.panelFill,
+            surfaceDialog = surfaces.panelFill,
             surfacePopover = surfaceCard,
             nativeChrome = background,
             textPrimary = textPrimary,
             textSecondary = textSecondary,
             textMuted = textMuted,
-            textDisabled = NuvioTone.Disabled,
-            textInverse = NuvioTone.Inverse,
+            textDisabled = tone.disabled,
+            textInverse = tone.inverse,
             accent = accent,
             accentStrong = accentStrong,
             onAccent = palette.onSecondary,
@@ -410,7 +421,7 @@ internal fun defaultNuvioThemeTokens(
             focusBackground = palette.focusBackground,
             borderSubtle = borderSubtle,
             borderDefault = borderDefault,
-            borderStrong = NuvioTone.BorderStrong,
+            borderStrong = tone.borderStrong,
             borderFocus = palette.focusRing,
             borderSelected = accent.copy(alpha = NuvioTokens.Opacity.strong),
             success = Color(0xFF66BB6A),
@@ -423,12 +434,12 @@ internal fun defaultNuvioThemeTokens(
             overlayPressed = Color.White.copy(alpha = NuvioTokens.Opacity.pressed),
             overlaySelected = Color.White.copy(alpha = NuvioTokens.Opacity.selected),
             overlayDisabled = Color.Black.copy(alpha = NuvioTokens.Opacity.disabled),
-            shimmer = NuvioTone.Primary.copy(alpha = 0.07f),
-            skeleton = NuvioTone.Primary.copy(alpha = 0.04f),
-            playerControlsBackground = Color(0xFF161519).copy(alpha = 0.92f),
+            shimmer = tone.primary.copy(alpha = 0.07f),
+            skeleton = tone.primary.copy(alpha = 0.04f),
+            playerControlsBackground = surfaces.overVideo,
             playerControlsForeground = Color.White,
-            playerTimelineTrack = NuvioTone.Primary.copy(alpha = 0.22f),
-            playerTimelineFill = accent,
+            playerTimelineTrack = tone.primary.copy(alpha = 0.22f),
+            playerTimelineFill = if (ascii) accent else textPrimary,
             playerSubtitlePreview = Color.Black.copy(alpha = 0.55f),
             playerBuffering = accent,
             parentalGuide = Color(0xFF5D1F1F),
@@ -448,15 +459,15 @@ internal fun defaultNuvioThemeTokens(
             playerOverlayPadding = NuvioTokens.Space.s24,
         ),
         shapes = NuvioShapeTokens(
-            card = RoundedCornerShape(NuvioTokens.Radius.card),
-            compactCard = RoundedCornerShape(NuvioTokens.Radius.compactCard),
-            sheet = RoundedCornerShape(NuvioTokens.Radius.sheet),
-            dialog = RoundedCornerShape(NuvioTokens.Radius.dialog),
-            button = RoundedCornerShape(NuvioTokens.Radius.button),
-            chip = RoundedCornerShape(NuvioTokens.Radius.chip),
-            poster = RoundedCornerShape(NuvioTokens.Radius.poster),
-            avatar = RoundedCornerShape(NuvioTokens.Radius.avatar),
-            playerPanel = RoundedCornerShape(NuvioTokens.Radius.playerPanel),
+            card = r(20.dp, 6.dp),
+            compactCard = r(14.dp, 4.dp),
+            sheet = r(28.dp, 10.dp),
+            dialog = r(28.dp, 8.dp),
+            button = r(NuvioTokens.Radius.full, 6.dp),
+            chip = r(NuvioTokens.Radius.full, 4.dp),
+            poster = r(NuvioTokens.Radius.poster, 6.dp),
+            avatar = r(NuvioTokens.Radius.full, 8.dp),
+            playerPanel = r(NuvioTokens.Radius.playerPanel, 8.dp),
         ),
         borders = NuvioBorderTokens(
             hairline = NuvioTokens.Border.hairline,
@@ -516,7 +527,7 @@ internal fun defaultNuvioThemeTokens(
             playerWide = NuvioTokens.Breakpoint.playerWide,
         ),
         components = NuvioComponentTokens(
-            navItemShape = RoundedCornerShape(NuvioTokens.Radius.xl),
+            navItemShape = r(NuvioTokens.Radius.xl, 4.dp),
             navIconSize = NuvioTokens.Icon.xl,
             navItemMaxWidth = 150.dp,
             sheetMaxWidth = 520.dp,

@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.nuvioTypeScale
+import com.nuvio.app.core.ui.isAscii
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -218,11 +220,12 @@ internal fun SettingsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val ascii = MaterialTheme.isAscii
             Text(
-                text = title,
+                text = if (ascii) "// " + title.lowercase() else title,
                 modifier = Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleSmall,
-                color = tokens.colors.textSecondary,
+                style = if (ascii) MaterialTheme.nuvioTypeScale.monoLabel else MaterialTheme.typography.titleSmall,
+                color = if (ascii) tokens.colors.accent.copy(alpha = 0.85f) else tokens.colors.textSecondary,
             )
             Row(
                 horizontalArrangement = Arrangement.End,

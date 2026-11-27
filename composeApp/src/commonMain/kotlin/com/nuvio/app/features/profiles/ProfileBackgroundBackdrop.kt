@@ -1,5 +1,7 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.NuvioAtmosphere
+import com.nuvio.app.core.ui.nuvioBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.nuvio.app.core.ui.ProfileMeshBackground
 import com.nuvio.app.features.membership.MemberAccessRepository
 import com.nuvio.app.features.membership.ProfileBackgroundRepository
 import com.nuvio.app.features.membership.ProfileBackgroundSelection
@@ -29,9 +30,6 @@ fun ProfileBackgroundBackdrop(
         MemberAccessRepository.access
     }.collectAsStateWithLifecycle()
     val backgroundCatalog by ProfileBackgroundRepository.catalog.collectAsStateWithLifecycle()
-    val profileColor = remember(profile?.avatarColorHex) {
-        profile?.avatarColorHex?.let(::parseHexColor) ?: Color(0xFF1E88E5)
-    }
     val backgroundSelection = remember(
         profile?.profileBackgroundId,
         profile?.profileBackgroundUrl,
@@ -63,10 +61,7 @@ fun ProfileBackgroundBackdrop(
         }
 
         if (backgroundModel == null) {
-            ProfileMeshBackground(
-                profileColor = profileColor,
-                modifier = Modifier.fillMaxSize(),
-            )
+            Box(modifier = Modifier.fillMaxSize().nuvioBackground(NuvioAtmosphere.Profiles))
         } else {
             AsyncImage(
                 model = backgroundModel,

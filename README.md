@@ -4,7 +4,7 @@
 
 # Nuvio+
 
-**A quieter, more cinematic Nuvio.**
+**A cinematic, atmospheric Nuvio, with an optional ASCII identity.**
 
 <sub>An unofficial, personal redesign of the open-source Nuvio media app, built on Kotlin Multiplatform and Compose Multiplatform.</sub>
 
@@ -22,7 +22,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Nuvio+ is not an official Nuvio product.** It is a personal fork of [NuvioMedia/NuvioMobile](https://github.com/NuvioMedia/NuvioMobile) (`cmp-rewrite` branch) with a new visual identity. It is not affiliated with or endorsed by Nuvio Media, there are no Nuvio+ releases, and nothing here grants permission to distribute builds. See [License and legal](#-license-and-legal).
+> **Nuvio+ is not an official Nuvio product.** It is a personal fork of [NuvioMedia/NuvioMobile](https://github.com/NuvioMedia/NuvioMobile) (`cmp-rewrite` branch) with a new visual identity. It is not affiliated with or endorsed by Nuvio Media. The code is GPL-3.0; see [License and legal](#-license-and-legal) for what that covers and what it doesn't (the Nuvio name, logos and hosted service).
 
 ---
 
@@ -35,8 +35,9 @@ Nuvio is a media hub: you bring your own sources (Stremio-protocol addons, debri
 ### Philosophy
 
 - **The content is the interface.** Artwork fills the screen and the app UI stays out of the way.
-- **Calm over flashy.** Surfaces are opaque, with no glass or blur. Motion uses high-damping springs that never bounce.
-- **One accent, used sparingly.** The screens are deep charcoal with cool-grey hairlines and a single signature colour.
+- **Atmosphere, not decoration.** Screens sit in a quiet environment of fog and soft light, rendered once and never animated behind content.
+- **Glass where it helps.** Floating surfaces (dock, player controls, menus, sheets) are smoky glass; lists and reading surfaces stay solid and legible.
+- **Two identities, one app.** The default Cinematic style and the optional Nuvio+ ASCII style share every feature, but each has its own palette, surfaces and details.
 - **Don't fork the plumbing.** Authentication, server discovery, sync and playback match upstream, so Nuvio+ talks to the official Nuvio service exactly as Nuvio does.
 
 ### What makes it different
@@ -44,10 +45,12 @@ Nuvio is a media hub: you bring your own sources (Stremio-protocol addons, debri
 | | Upstream Nuvio | Nuvio+ |
 |---|---|---|
 | **Identity** | Nuvio wordmark and blue mark | New lowercase `nuvio` wordmark with a raised `+`, and an `n+` monogram for launcher icons |
-| **Typography** | Upstream type scale | Manrope (400–800), bold film titles with tight tracking |
+| **Typography** | Upstream type scale | Manrope (400–800) for UI and titles; JetBrains Mono only for ASCII-style details |
+| **Visual styles** | One theme with colour accents | **Cinematic** (default): near-black cool layers, silver-blue accent, smoky glass, fog backgrounds. **Nuvio+ ASCII** (optional): black, restrained pink, monospaced framing |
 | **Home** | Hero and catalog rows | Full-screen hero with a scroll cue. A large 16:10 feature row appears every third row |
 | **Search** | Search screen | Search field floats at the bottom of the screen |
-| **Launch** | Splash | Animated intro: a light beam forms the plus, the letters arrive, a sheen passes, then an iris opens from the plus |
+| **Launch** | Splash | Cinematic: a silver beam forms the plus, the letters arrive, an iris opens. ASCII: a cursor types `nuvio+`, letters decode, a shutter opens |
+| **Player** | Upstream controls | Redesigned controls, timeline and every player menu on one shared kit that follows the active style |
 | **Backend, sync, playback** | Nuvio | **Unchanged.** Same code, same official servers |
 
 ### Development status
@@ -58,7 +61,7 @@ Nuvio is a media hub: you bring your own sources (Stremio-protocol addons, debri
 | Android, `playstore` distribution | 🟡 Shares the same code but hasn't been built or tested in this fork |
 | iOS | 🟡 Source is shared and the Xcode project is present, but it hasn't been built or tested in this fork |
 | Desktop | ⚪ A `desktopMain` source set holds stub implementations only. No desktop target is configured |
-| Public releases | ⚪ None. See [License and legal](#-license-and-legal) |
+| Public releases | ⚪ None published yet. A release build needs your own signing key (see [Build system](#build-system-and-android-configuration)) |
 
 The version number (`1.1.0-beta.3`, build `161`) is inherited from upstream through `iosApp/Configuration/Version.xcconfig`.
 
@@ -128,7 +131,7 @@ Nuvio+ inherits the full upstream feature set. Each feature below maps to a modu
 **🍿 Social and more**
 - **Watch Party** with synced playback, chat and a companion screen
 - **Plugins** (JavaScript runtime on QuickJS, `full` only)
-- In-app updater (`full` only, see [Known issues](#known-issues))
+- In-app updater code (inherited; **disabled in Nuvio+**, see [Known issues](#known-issues))
 - UI translations in 29 languages
 
 </td></tr>
@@ -138,12 +141,16 @@ Nuvio+ inherits the full upstream feature set. Each feature below maps to a modu
 
 | Element | Implementation |
 |---|---|
-| Palette | Charcoal `#121114` layers, cool-grey hairlines, soft-white text and a pink `#EC4C8A` accent (`ThemeColors`) |
-| Type | Manrope static instances 400–800 in `composeResources/font` (`Theme.kt`) |
+| Visual styles | `NuvioVisualStyle` (Cinematic / ASCII), persisted per profile in theme settings and resolved into tokens in `NuvioTheme` (`NuvioStyleTokens.kt`) |
+| Palette | Cinematic: `#090B0E` layers, silver-blue `#B9C7D9` accent. ASCII: `#070708` black, pink `#F0559A` accent |
+| Type | Manrope 400–800; JetBrains Mono 400–700 for decorative ASCII details only (`Theme.kt`) |
 | Brand | `NuvioPlusLogo` / `NuvioWordmark` plus a regenerated `n+` launcher icon set with five alternate colourways |
-| Surfaces | Opaque `NuvioPanel` surfaces with design tokens in `NuvioTokens` |
+| Surfaces | `nuvioGlass`: real blur through Haze where a blur source exists (the dock), a smoky tint elsewhere; flat framed panels in ASCII |
+| Backgrounds | `nuvioBackground(NuvioAtmosphere.*)`: fog (Cinematic) or a sparse glyph field (ASCII), rendered once into a small cached bitmap and drawn window-aligned |
+| Player kit | `PlayerMenuKit.kt`: surfaces, row colours, selection marks and titles shared by every player control and menu |
+| ASCII details | `NuvioAscii.kt`: section tags, captions, rules, corner frames; each is a no-op when ASCII is off |
 | Motion | `NuvioMotion` springs with high damping |
-| Intro | `NuvioIntro`: beam, plus, letters, sheen, then an iris reveal |
+| Intro | `NuvioIntro`: a Cinematic and an ASCII sequence, same timing and tap-to-skip |
 | Home | Full-screen `HomeHeroSection`, `HomeFeatureCard` 16:10 rows and a floating `SearchBottomBar` |
 
 ### 🧭 Distribution matrix
@@ -154,7 +161,7 @@ The Android flavour selects an `AppFeaturePolicy` implementation (`composeApp/sr
 |---|:---:|:---:|
 | Plugins | ✅ | — |
 | In-app trailers and hero trailer playback | ✅ | External only |
-| In-app updater | ✅ | — |
+| In-app updater | — (disabled in Nuvio+) | — |
 | Custom (self-hosted) server connections | ✅ | — |
 | Foreground services for playback and downloads | ✅ | — |
 | IMDb rating logo | ✅ | — |
@@ -171,7 +178,7 @@ The Android flavour selects an `AppFeaturePolicy` implementation (`composeApp/sr
 | **Subtitle AutoSync** | Android ExoPlayer with HTTP(S) streams only. libass, libmpv, external players and iOS keep their normal subtitle behaviour |
 | **iOS** | Shared code compiles for `iosArm64` and `iosSimulatorArm64` upstream. It hasn't been verified with the Nuvio+ redesign |
 | **Login-link sign-in** | Present in code (`DeviceLinkAuthRepository`) but wasn't observed in device testing |
-| **In-app updater** | Works, but it still points at upstream NuvioMobile releases, so it would offer upstream builds |
+| **In-app updater** | Disabled in Nuvio+ because its feed is upstream NuvioMobile releases. Needs a Nuvio+ release feed before it can return |
 
 ### 🗓️ Planned
 
@@ -199,7 +206,7 @@ See the [Roadmap](#-roadmap). Planned items are intentions, not commitments.
 
 <br />
 
-`DesignShotsTest` (Robolectric) renders the home, browse, details, player, settings and intro screens with sample data into `composeApp/build/design-shots/`. These renders are build outputs for design review. They're useful for checking layout, but they don't replace real screenshots.
+`DesignShotsTest` (Robolectric) renders home, browse, details, player, the subtitle and audio menus, profile selection, settings, the Appearance card and the intro with sample data into `composeApp/build/design-shots/`. Set `NUVIO_SHOT_STYLE=ascii` to render the ASCII style (`*-ascii.png`). These renders are build outputs for design review. They're useful for checking layout, but they don't replace real screenshots.
 
 ```bash
 ./gradlew :composeApp:testAndroidHostTest --tests "com.nuvio.app.design.DesignShotsTest" -Pnuvio.android.distribution=full
@@ -292,7 +299,7 @@ flowchart LR
 | **TorBox** · **Premiumize** | Debrid streams and cloud library | User sign-in. `PREMIUMIZE_CLIENT_ID` is optional |
 | **Plex** · **Jellyfin** · **Emby** · **Silo** | Personal media servers | User sign-in in the app |
 | **IntroDB** · AniSkip · Anime-Skip | Skip-intro segments | `INTRODB_API_URL` (optional) |
-| **GitHub Releases API** | In-app updater (`full` only) | Hard-coded to upstream (see [Known issues](#known-issues)) |
+| **GitHub Releases API** | In-app updater (inherited) | Disabled in Nuvio+ (see [Known issues](#known-issues)) |
 | **Sentry** | Crash reporting | `SENTRY_DSN` (optional, off when empty) |
 
 ### Authentication and server architecture
@@ -328,7 +335,7 @@ Supporter memberships (`features/membership`) are entitlements on the user's Nuv
 | Setting | Value |
 |---|---|
 | Modules | `:composeApp`, `:androidApp`, `:baselineprofile` |
-| Application ID | `com.nuvio.app` for release. **Debug and benchmark builds use `com.nuviodebug.com`**, so they install alongside the official app |
+| Application ID | `com.nuvioplus.app` for release, so Nuvio+ installs beside the official Nuvio app (`com.nuvio.app`). Debug and benchmark builds use `com.nuviodebug.com` |
 | Flavours | `full` · `playstore` (dimension `distribution`) |
 | Version | Read from `iosApp/Configuration/Version.xcconfig`. Can be overridden with `-Pnuvio.app.versionName=…` |
 | ABI splits | `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`, enabled **only for release assembles**. Debug builds produce one APK |
@@ -515,12 +522,16 @@ Release builds use **your** keystore through `NUVIO_RELEASE_*`. They can never b
 ## ✦ Roadmap
 
 ### ✅ Completed
-- [x] Complete visual reimagining: charcoal palette, Manrope typography and the pink accent
+- [x] Cinematic visual identity: atmospheric fog backgrounds, smoky glass, silver-blue accent, Manrope typography
+- [x] Nuvio+ ASCII: optional second visual style (Settings → Appearance → Nuvio+), persisted per profile
+- [x] Player redesign: controls, timeline and every player menu on one shared kit
+- [x] Profile selection redesign with a short selection hand-off into the app
+- [x] Glass floating dock with real blur and style-aware selection
+- [x] Release ID `com.nuvioplus.app`; in-app updater disabled until Nuvio+ has its own feed
 - [x] New Nuvio+ wordmark, `n+` monogram and regenerated launcher icons (Android and iOS asset sets)
 - [x] Full-screen home hero with a scroll cue, plus 16:10 feature rows
 - [x] Floating bottom search bar
 - [x] Animated launch intro
-- [x] Opaque panel system and calm motion tokens
 - [x] Official-server sign-in, profiles and sync verified on a physical Android device
 - [x] Design-review renders with `DesignShotsTest`
 
@@ -532,14 +543,14 @@ Release builds use **your** keystore through `NUVIO_RELEASE_*`. They can never b
 
 ### 🧭 Planned
 - [ ] Remove the retired upstream logo assets that are still bundled but unused
-- [ ] Decide how the in-app updater should behave in a fork (disable it, or point it at the fork's own releases)
-- [ ] Align the README and app accent colours (see the note below)
-- [ ] Get written permission from Nuvio Media before any public distribution
+- [ ] A Nuvio+ release feed for the in-app updater
+- [ ] A dedicated release signing key (see [Build system](#build-system-and-android-configuration))
+- [ ] Before a public release: sign with a dedicated release key, publish the matching source, and review Nuvio's trademark rules for the name
 
 ### Known issues
-- The **in-app updater** (`full`) queries `NuvioMedia/NuvioMobile` releases, so it would offer upstream Nuvio builds, not Nuvio+ builds.
+- The **in-app updater** is disabled: its feed is upstream Nuvio releases.
+- The default launcher icon keeps the pink `+` from the previous identity; alternate icons (Arctic Blue, Graphite and others) are in Settings → Appearance → App icon.
 - Old wordmark and splash assets from upstream are still in `composeResources/drawable` but are no longer referenced by the UI.
-- **Accent note:** this README uses a charcoal, cool-grey and blue palette, while the app's own accent is pink `#EC4C8A`.
 
 ---
 
@@ -568,7 +579,7 @@ Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml). 
 
 - **Don't touch the plumbing.** Leave authentication, server discovery, official endpoints and sync logic as they are, so they stay identical to upstream.
 - **Never commit secrets.** That includes `local.properties`, keystores and tokens. Use placeholders in docs and examples.
-- **Follow the design system.** Use `NuvioTokens`, `NuvioPanel`, `NuvioMotion` and Manrope. Avoid glass and blur, bouncy springs, and accent colours other than the signature pink.
+- **Follow the design system.** Read colours and surfaces from tokens (`MaterialTheme.nuvio`, `nuvioGlass`, `nuvioBackground`, the player kit) instead of hard-coding them, so both visual styles work. Keep the Cinematic style free of pink, keep ASCII decoration out of titles, icons and body text, and use high-damping springs.
 - **Keep changes small and focused**, one problem per PR. Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md).
 - **UI changes** need before and after screenshots. Check layout with `DesignShotsTest` where possible.
 - **Test where the risk is:** run `:composeApp:testAndroidHostTest` and check on a device for playback or sync changes.
@@ -580,10 +591,11 @@ Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml). 
 
 | | |
 |---|---|
-| **Source code** | [GNU General Public License v3.0](LICENSE), inherited from upstream Nuvio. Forks and modified versions must stay under GPL-3.0 and make their source available when distributed |
-| **Name, logos and hosted service** | **Not covered by the GPL.** According to the [Nuvio Terms](https://nuvio.tv/terms), the Nuvio name, logos and the hosted Nuvio service are governed separately |
-| **Distribution** | **Not authorised.** Getting authentication working locally doesn't grant the right to distribute. Don't publish Nuvio+ builds that use the Nuvio name or the official Nuvio service without written permission from Nuvio Media |
-| **Third-party assets** | Fonts and bundled libraries keep their own licenses. See `composeApp/src/androidMain/assets/licenses/` and the in-app **Licenses & Attribution** page |
+| **Source code** | [GNU General Public License v3.0](LICENSE), inherited from upstream Nuvio. The GPL lets anyone copy, modify and redistribute this code, including as built APKs, under its conditions. Distributed builds must stay under GPL-3.0, come with (or offer) the corresponding source, keep the existing copyright and licence notices, and mark what was changed. The [Nuvio Terms](https://nuvio.tv/terms) say the same: the open-source licence controls the rights in the code it covers |
+| **Copyright** | The inherited code remains the work of Nuvio Media and its contributors, and its notices stay in place. Nuvio+ claims authorship only of its own changes |
+| **Nuvio name, logos and trademarks** | Not licensed by the GPL. The Nuvio Terms reserve the Nuvio name, logos, website design, documentation and trademarks separately. Nuvio+ uses its own wordmark and icons, and describes itself as an independent fork. Check Nuvio's trademark rules before you publish a build under a name that includes "Nuvio" |
+| **Hosted Nuvio service** | The [Server API](https://nuvio.tv/docs/server-api) is documented as a public API for third-party clients, using the published publishable key. The code licence doesn't itself grant access to the hosted service. Using it is subject to the Nuvio Terms and any service rules Nuvio sets |
+| **Third-party components** | Bundled libraries and fonts keep their own licences: for example Manrope and JetBrains Mono (SIL OFL 1.1), and Haze and AndroidX Media3 (Apache 2.0). See `composeApp/src/androidMain/assets/licenses/` and the in-app **Licenses & Attribution** page |
 
 Nuvio+ hosts, indexes and provides no media content. Users are responsible for the sources and addons they configure.
 

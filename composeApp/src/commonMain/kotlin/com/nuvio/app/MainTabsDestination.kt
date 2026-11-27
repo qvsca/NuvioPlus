@@ -161,6 +161,7 @@ internal fun MainTabsDestination(
                 CompositionLocalProvider(
                     LocalNuvioBottomNavigationOverlayPadding provides if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp,
                     LocalNuvioNavBarScrollState provides navBarScrollState,
+                    com.nuvio.app.core.ui.LocalNuvioAtmosphere provides com.nuvio.app.core.ui.NuvioAtmosphere.Home,
                 ) {
                     AppTabHost(
                         selectedTab = selectedTab,

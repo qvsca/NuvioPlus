@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.ui.nuvioBackgroundSlice
 import com.nuvio.app.core.ui.NuvioPanel
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
@@ -331,7 +332,7 @@ fun LibraryScreen(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .background(MaterialTheme.colorScheme.background)
+                            .nuvioBackgroundSlice()
                             .nuvioConsumePointerEvents(),
                     )
                     androidx.compose.foundation.layout.Column(

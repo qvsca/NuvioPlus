@@ -9,8 +9,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.layout.layout
-import com.nuvio.app.core.ui.NuvioPanel
-import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.isAscii
+import com.nuvio.app.core.ui.nuvio
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -70,13 +71,19 @@ internal fun PlayerTimelineDetails(
 ) {
     val typeScale = MaterialTheme.nuvioTypeScale
     Column(Modifier.padding(horizontal = PlayerTimelineContentInset)) {
+        com.nuvio.app.core.ui.AsciiCaption(
+            text = stringResource(Res.string.compose_player_now_playing),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         Text(
             text = title,
             style = typeScale.titleLg.copy(
                 fontSize = metrics.titleSize * 1.15f,
                 lineHeight = metrics.titleSize * 1.4f,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp,
             ),
-            color = Color.White,
+            color = playerInk(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -86,7 +93,7 @@ internal fun PlayerTimelineDetails(
             Text(
                 text = if (displayEpisodeTitle.isNullOrBlank()) episodeCode else "$episodeCode • $displayEpisodeTitle",
                 style = typeScale.bodyMd.copy(fontSize = metrics.episodeInfoSize),
-                color = Color.White.copy(alpha = 0.9f),
+                color = playerInk(0.82f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -98,7 +105,7 @@ internal fun PlayerTimelineDetails(
             Text(
                 text = releaseInfo,
                 style = typeScale.labelSm.copy(fontSize = metrics.metadataSize),
-                color = Color.White.copy(alpha = 0.68f),
+                color = playerInk(0.62f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -121,7 +128,9 @@ internal fun PlayerTimeline(
     val durationMs = snapshot.durationMs.coerceAtLeast(0L)
     val rangeEnd = durationMs.coerceAtLeast(1L).toFloat()
     val bufferedFraction = (snapshot.bufferedPositionMs.toFloat() / rangeEnd).coerceIn(0f, 1f)
-    val accentBrush = MaterialTheme.themePalette.accentBrush()
+    val accentBrush = playerProgressBrush()
+    val ascii = MaterialTheme.isAscii
+    val knobColor = if (ascii) MaterialTheme.nuvio.colors.accent else MaterialTheme.nuvio.colors.textPrimary
     val description = stringResource(Res.string.player_seek_position)
     var scrubPosition by remember { mutableStateOf<Long?>(null) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -167,10 +176,10 @@ internal fun PlayerTimeline(
                                 val trackHeight = trackThickness.toPx()
                                 val centerY = 35.dp.toPx()
                                 val trackOrigin = Offset(0f, centerY - trackHeight / 2)
-                                val radius = CornerRadius(trackHeight / 2)
+                                val radius = if (ascii) CornerRadius.Zero else CornerRadius(trackHeight / 2)
                                 val played = (state.value / rangeEnd).coerceIn(0f, 1f)
                                 drawRoundRect(
-                                    color = Color.White.copy(alpha = 0.18f),
+                                    color = Color.White.copy(alpha = 0.14f),
                                     topLeft = trackOrigin,
                                     size = Size(size.width, trackHeight),
                                     cornerRadius = radius,
@@ -202,8 +211,12 @@ internal fun PlayerTimeline(
                                 val knob = knobRadius.toPx()
                                 if (knob > 0.5f) {
                                     val center = Offset(size.width * played, centerY)
-                                    drawCircle(Color.Black.copy(alpha = 0.28f), radius = knob + 3.dp.toPx(), center = center)
-                                    drawCircle(Color.White, radius = knob, center = center)
+                                    if (ascii) {
+                                        drawRect(knobColor, topLeft = Offset(center.x - knob / 2, center.y - knob), size = Size(knob, knob * 2))
+                                    } else {
+                                        drawCircle(Color.Black.copy(alpha = 0.28f), radius = knob + 3.dp.toPx(), center = center)
+                                        drawCircle(knobColor, radius = knob, center = center)
+                                    }
                                 }
                             },
                     )
@@ -251,10 +264,10 @@ private fun ScrubTimeBubble(
         Text(
             text = text,
             modifier = Modifier
-                .nuvioPanel(CircleShape, fill = NuvioPanel.Raised)
+                .playerControlSurface(playerChipShape(), fill = playerMenuFill())
                 .padding(horizontal = 12.dp, vertical = 6.dp),
-            style = MaterialTheme.nuvioTypeScale.labelSm.copy(fontFeatureSettings = "tnum"),
-            color = Color.White,
+            style = playerTimeStyle(MaterialTheme.nuvioTypeScale.labelSm),
+            color = playerInk(),
             maxLines = 1,
         )
     }
@@ -277,7 +290,7 @@ internal fun PlayerChapterTitle(
     Text(
         text = chapters[index].title ?: stringResource(Res.string.compose_player_chapter_number, index + 1),
         style = MaterialTheme.nuvioTypeScale.bodyMd,
-        color = Color.White.copy(alpha = 0.9f),
+        color = playerInk(0.88f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(horizontal = PlayerTimelineContentInset),

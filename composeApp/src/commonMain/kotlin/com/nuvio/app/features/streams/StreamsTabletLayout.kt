@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.nuvioGlass
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -186,8 +188,7 @@ internal fun TabletStreamsLayout(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xFF161519).copy(alpha = 0.94f)),
+                        .nuvioGlass(MaterialTheme.nuvio.shapes.sheet, tint = MaterialTheme.nuvio.surfaces.panelFill.copy(alpha = 0.94f)),
                 ) {
                     CompositionLocalProvider(LocalOnBackdrop provides true) {
                         Column(

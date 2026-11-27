@@ -67,7 +67,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nuvio.app"
+        // Nuvio+ ships under its own ID so it installs beside the official Nuvio app (com.nuvio.app).
+        applicationId = "com.nuvioplus.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = releaseAppVersionCode

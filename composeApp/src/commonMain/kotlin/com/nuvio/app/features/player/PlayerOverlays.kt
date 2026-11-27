@@ -1,5 +1,10 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.material.icons.rounded.ErrorOutline
+import com.nuvio.app.core.ui.NuvioAtmosphere
+import com.nuvio.app.core.ui.nuvioBackground
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.isAscii
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,14 +89,14 @@ internal fun GestureFeedbackPill(
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor = if (feedback.isDanger) {
-        Color(0xFF5D1F1F).copy(alpha = 0.88f)
+        Color(0xFF4A1C22).copy(alpha = 0.9f)
     } else {
-        Color.Black.copy(alpha = 0.75f)
+        playerMenuFill()
     }
     val iconBackgroundColor = if (feedback.isDanger) {
         Color(0xFFFF8A80).copy(alpha = 0.22f)
     } else {
-        Color.White.copy(alpha = 0.15f)
+        playerMenuColors(false).chip
     }
     val icon = when (feedback.icon) {
         GestureFeedbackIcon.Speed -> Icons.Rounded.Speed
@@ -101,7 +106,7 @@ internal fun GestureFeedbackPill(
         GestureFeedbackIcon.SeekForward -> Icons.Rounded.FastForward
         GestureFeedbackIcon.SeekBackward -> Icons.Rounded.FastRewind
     }
-    val iconTint = if (feedback.isDanger) Color(0xFFFFC1C1) else Color.White
+    val iconTint = if (feedback.isDanger) Color(0xFFFFC1C1) else playerInk()
     val messageText = feedback.messageRes?.let { resource ->
         stringResource(resource, *feedback.messageArgs.toTypedArray())
     } ?: feedback.message.orEmpty()
@@ -111,8 +116,7 @@ internal fun GestureFeedbackPill(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(backgroundColor)
+            .playerControlSurface(playerCapsuleShape(), fill = backgroundColor)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -120,7 +124,7 @@ internal fun GestureFeedbackPill(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(playerRowShape())
                 .background(iconBackgroundColor),
             contentAlignment = Alignment.Center,
         ) {
@@ -134,13 +138,13 @@ internal fun GestureFeedbackPill(
         Text(
             text = messageText,
             style = MaterialTheme.nuvioTypeScale.bodyLg.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
+            color = playerInk(),
         )
         secondaryMessageText?.let { secondaryMessage ->
             Text(
                 text = secondaryMessage,
                 style = MaterialTheme.nuvioTypeScale.bodyMd.copy(fontWeight = FontWeight.SemiBold),
-                color = feedback.secondaryMessageColor ?: Color.White.copy(alpha = 0.92f),
+                color = feedback.secondaryMessageColor ?: playerInk(0.92f),
             )
         }
     }
@@ -162,14 +166,15 @@ internal fun PauseMetadataOverlay(
 ) {
     var logoLoadError by remember(logo) { mutableStateOf(false) }
     val logoUrl = logo?.takeIf { it.isNotBlank() }
+    val scrim = playerScrimColor()
 
     BoxWithConstraints(
         modifier = modifier
             .background(
                 Brush.horizontalGradient(
                     colors = listOf(
-                        Color.Black.copy(alpha = 0.85f),
-                        Color.Black.copy(alpha = 0.45f),
+                        scrim.copy(alpha = 0.86f),
+                        scrim.copy(alpha = 0.45f),
                         Color.Transparent,
                     ),
                 ),
@@ -208,11 +213,7 @@ internal fun PauseMetadataOverlay(
                 ),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            Text(
-                text = stringResource(Res.string.compose_player_youre_watching),
-                style = MaterialTheme.nuvioTypeScale.bodyLg,
-                color = Color(0xFFB8B8B8),
-            )
+            PlayerMenuTitle(text = stringResource(Res.string.compose_player_youre_watching))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(if (compactHeight) 8.dp else 12.dp))
 
             if (logoUrl != null && !logoLoadError) {
@@ -231,7 +232,7 @@ internal fun PauseMetadataOverlay(
                         fontSize = max(metrics.titleSize.value * titleFontScale, 32f).sp,
                         fontWeight = FontWeight.ExtraBold,
                     ),
-                    color = Color.White,
+                    color = playerInk(),
                     maxLines = if (compactHeight) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -246,7 +247,7 @@ internal fun PauseMetadataOverlay(
             Text(
                 text = episodeInfo,
                 style = MaterialTheme.nuvioTypeScale.bodyLg,
-                color = Color(0xFFCCCCCC),
+                color = playerInk(0.78f),
                 modifier = Modifier.padding(top = if (compactHeight) 6.dp else 8.dp),
             )
 
@@ -254,7 +255,7 @@ internal fun PauseMetadataOverlay(
                 Text(
                     text = localizedEpisodeTitle(episodeTitle, episodeNumber) ?: episodeTitle,
                     style = MaterialTheme.nuvioTypeScale.titleLg,
-                    color = Color.White,
+                    color = playerInk(),
                     maxLines = if (compactHeight) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = if (compactHeight) 8.dp else 12.dp),
@@ -265,7 +266,7 @@ internal fun PauseMetadataOverlay(
                 Text(
                     text = pauseDescription,
                     style = descriptionStyle,
-                    color = Color(0xFFD6D6D6),
+                    color = playerInk(0.82f),
                     softWrap = true,
                     textAlign = TextAlign.Start,
                     maxLines = descriptionMaxLines,
@@ -284,48 +285,57 @@ internal fun ErrorModal(
     message: String,
     onDismiss: () -> Unit,
 ) {
+    val tokens = MaterialTheme.nuvio
+    val ascii = MaterialTheme.isAscii
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.9f)),
+            .nuvioBackground(NuvioAtmosphere.Player),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp),
+                .widthIn(max = 460.dp)
+                .padding(horizontal = 32.dp)
+                .playerMenuSurface()
+                .padding(horizontal = 28.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Icon(
+                imageVector = Icons.Rounded.ErrorOutline,
+                contentDescription = null,
+                tint = if (ascii) tokens.colors.accent else tokens.colors.textSecondary,
+                modifier = Modifier.size(34.dp),
+            )
             Text(
                 text = stringResource(Res.string.compose_player_playback_error),
-                style = MaterialTheme.nuvioTypeScale.displaySm.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                style = MaterialTheme.nuvioTypeScale.titleLg.copy(fontWeight = FontWeight.Bold),
+                color = playerInk(),
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = message,
-                style = MaterialTheme.nuvioTypeScale.bodyLg.copy(lineHeight = 24.sp),
-                color = Color.White.copy(alpha = 0.72f),
+                style = MaterialTheme.nuvioTypeScale.bodyMd.copy(lineHeight = 22.sp),
+                color = playerInk(0.7f),
                 textAlign = TextAlign.Center,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
             )
-            Surface(
+            Box(
                 modifier = Modifier
-                    .padding(top = 4.dp)
+                    .padding(top = 6.dp)
                     .widthIn(min = 180.dp, max = 260.dp)
-                    .clickable(onClick = onDismiss),
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(12.dp),
+                    .clip(playerCapsuleShape())
+                    .background(if (ascii) tokens.colors.accent else tokens.colors.textPrimary)
+                    .clickable(onClick = onDismiss)
+                    .padding(vertical = 12.dp, horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(Res.string.compose_player_go_back),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
                     style = MaterialTheme.nuvioTypeScale.bodyLg.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = if (ascii) Color(0xFF070708) else tokens.colors.textInverse,
                     textAlign = TextAlign.Center,
                 )
             }

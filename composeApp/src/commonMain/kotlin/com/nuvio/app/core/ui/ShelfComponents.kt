@@ -294,6 +294,13 @@ private fun NuvioShelfSectionHeader(
             horizontalArrangement = Arrangement.spacedBy(tokens.spacing.controlGap),
             verticalAlignment = Alignment.Bottom,
         ) {
+            if (MaterialTheme.isAscii) {
+                Text(
+                    text = ">",
+                    style = MaterialTheme.nuvioTypeScale.monoLabel.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
+                    color = tokens.colors.accent,
+                )
+            }
             Text(
                 text = title,
                 modifier = Modifier.weight(1f),

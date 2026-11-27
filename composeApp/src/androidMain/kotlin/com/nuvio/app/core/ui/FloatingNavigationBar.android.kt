@@ -68,9 +68,14 @@ internal actual fun FloatingNavigationBar(
         label = "nav_glow_strength",
     )
     val tokens = MaterialTheme.nuvio
-    val accentColor = tokens.colors.accent
-    // Nuvio+ dock: a solid accent capsule rides the jelly physics; no coloured glow.
-    val selectedSurface = accentColor
+    val ascii = tokens.style == NuvioVisualStyle.ASCII
+    // Cinematic: a lit, soft-white capsule rides the jelly physics inside smoky glass.
+    // ASCII: a dim pink capsule with a pink frame inside a flat black bar.
+    val selectedSurface = if (ascii) tokens.colors.accent.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.13f)
+    val selectedStroke = if (ascii) tokens.colors.accent.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.10f)
+    val glowColor = if (ascii) Color.Transparent else Color.White.copy(alpha = glowStrength * 0.55f)
+    val dockShape = if (ascii) RoundedCornerShape(6.dp) else RoundedCornerShape(50)
+    val pillRadiusPx = if (ascii) with(LocalDensity.current) { 4.dp.toPx() } else null
     val labelFraction by animateFloatAsState(
         targetValue = scrollState?.labelVisibility ?: 1f,
         animationSpec = tween(NuvioTokens.Motion.sheetEnterMillis, easing = NuvioTokens.Motion.standard),
@@ -147,23 +152,18 @@ internal actual fun FloatingNavigationBar(
                             .matchParentSize()
                             .graphicsLayer { translationX = motion.frame.panelOffset * density.density },
                     ) {
+                        // The dock: smoky tinted glass, or flat black in ASCII. No live blur: measured on device, blurring
+                        // the scrolling content behind it raised janky frames from 2.6% to ~5% (gfxinfo, Home scroll).
                         Box(
-                            Modifier.matchParentSize()
-                                .clip(RoundedCornerShape(50))
-                                .drawWithContent { drawContent() },
-                        ) {
-                            // Opaque charcoal dock with a thin edge: the jelly capsule needs no glass behind it.
-                            Box(
-                                Modifier
-                                    .matchParentSize()
-                                    .background(NuvioPanel.Fill)
-                                    .border(1.dp, NuvioPanel.Edge, RoundedCornerShape(50)),
-                            )
-                        }
+                            Modifier
+                                .matchParentSize()
+                                .nuvioGlass(dockShape, hazeState = null, elevation = if (ascii) 0.dp else 14.dp)
+                                .asciiFrame(arm = 8.dp),
+                        )
                         Box(
                             Modifier.matchParentSize().drawWithContent {
                                 if (selectedIndex >= 0) {
-                                    clipPath(jellyPillPath(motion.frame, items.size), ClipOp.Difference) {
+                                    clipPath(jellyPillPath(motion.frame, items.size, pillRadiusPx), ClipOp.Difference) {
                                         this@drawWithContent.drawContent()
                                     }
                                 } else {
@@ -182,7 +182,9 @@ internal actual fun FloatingNavigationBar(
                                             motion.frame,
                                             items.size,
                                             selectedSurface,
-                                            Color.Transparent,
+                                            glowColor,
+                                            strokeColor = selectedStroke,
+                                            cornerRadiusPx = pillRadiusPx,
                                         ) { drawContent() }
                                     },
                             ) {

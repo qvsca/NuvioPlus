@@ -19,10 +19,8 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.nuvio.app.core.ui.NuvioPanel
 import com.nuvio.app.core.ui.NuvioMotion
 import com.nuvio.app.core.ui.NuvioTokens
-import com.nuvio.app.core.ui.nuvioPanel
 import com.nuvio.app.core.ui.nuvioPressScale
 import kotlinx.coroutines.launch
 import androidx.compose.animation.core.tween
@@ -102,6 +100,8 @@ import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.appIconPainter
 import com.nuvio.app.core.ui.gradientMask
 import com.nuvio.app.core.ui.nuvioTypeScale
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.AsciiCaption
 import com.nuvio.app.features.streams.StreamBadge
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -207,6 +207,7 @@ internal fun PlayerControlsShell(
     val density = LocalDensity.current
     var timelineHeight by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val scrim = playerScrimColor()
         val centerControlHeight = metrics.playIconSize + maxOf(metrics.playButtonPadding, metrics.sideButtonPadding) * 2
         val centerBottomPadding = if (useLegacyLayout) metrics.centerLift else maxOf(
             metrics.centerLift,
@@ -219,8 +220,8 @@ internal fun PlayerControlsShell(
                 .align(Alignment.TopCenter)
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.62f),
-                        0.55f to Color.Black.copy(alpha = 0.22f),
+                        0f to scrim.copy(alpha = 0.66f),
+                        0.55f to scrim.copy(alpha = 0.22f),
                         1f to Color.Transparent,
                     ),
                 ),
@@ -234,8 +235,8 @@ internal fun PlayerControlsShell(
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.45f to Color.Black.copy(alpha = 0.38f),
-                        1f to Color.Black.copy(alpha = if (useLegacyLayout) 0.7f else 0.86f),
+                        0.45f to scrim.copy(alpha = 0.38f),
+                        1f to scrim.copy(alpha = if (useLegacyLayout) 0.72f else 0.88f),
                     ),
                 ),
         )
@@ -468,7 +469,7 @@ private fun PlayerHeader(
                             lineHeight = metrics.titleSize * 1.16f,
                             fontWeight = FontWeight.Bold,
                         ),
-                        color = Color.White,
+                        color = playerInk(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -485,7 +486,7 @@ private fun PlayerHeader(
                                 fontSize = metrics.episodeInfoSize,
                                 lineHeight = metrics.episodeInfoSize * 1.3f,
                             ),
-                            color = Color.White.copy(alpha = 0.9f),
+                            color = playerInk(0.9f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -500,7 +501,7 @@ private fun PlayerHeader(
                                 fontSize = metrics.metadataSize,
                                 lineHeight = metrics.metadataSize * 1.25f,
                             ),
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = playerInk(0.7f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -511,7 +512,7 @@ private fun PlayerHeader(
                                 lineHeight = metrics.metadataSize * 1.25f,
                                 fontStyle = FontStyle.Italic,
                             ),
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = playerInk(0.7f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -555,7 +556,7 @@ private fun PlayerHeader(
                             buttonSize = metrics.headerIconSize + 16.dp,
                             iconSize = metrics.headerIconSize,
                             onClick = onPartyClick,
-                            tint = if (partyActive) MaterialTheme.colorScheme.primary else Color.White,
+                            tint = if (partyActive) MaterialTheme.nuvio.colors.accent else playerInk(),
                         )
                     }
                     PlayerHeaderIconButton(
@@ -580,8 +581,8 @@ private fun PlayerHeader(
                     }
                     NuvioBackButton(
                         onClick = onBack,
-                        containerColor = Color.Black.copy(alpha = 0.35f),
-                        contentColor = Color.White,
+                        containerColor = playerMenuFill(),
+                        contentColor = playerInk(),
                         buttonSize = metrics.headerIconSize + 16.dp,
                         iconSize = metrics.headerIconSize,
                         contentDescription = stringResource(Res.string.compose_player_close),
@@ -599,13 +600,13 @@ internal fun PlayerHeaderIconButton(
     buttonSize: androidx.compose.ui.unit.Dp,
     iconSize: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
-    tint: Color = Color.White,
+    tint: Color = playerInk(),
 ) {
     Box(
         modifier = Modifier
             .size(buttonSize)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.35f))
+            .playerControlSurface()
+            .clip(playerControlShape())
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -670,7 +671,8 @@ private fun SideControlButton(
     Box(
         modifier = Modifier
             .nuvioPressScale(interactionSource, pressedScale = 0.9f)
-            .nuvioPanel(CircleShape, fill = NuvioPanel.OverVideo)
+            .playerControlSurface()
+            .clip(playerControlShape())
             .clickable(interactionSource = interactionSource, indication = LocalIndication.current) {
                 scope.launch {
                     spin.snapTo(0f)
@@ -685,7 +687,7 @@ private fun SideControlButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color.White,
+            tint = playerInk(),
             modifier = Modifier
                 .size(metrics.sideIconSize)
                 .graphicsLayer { rotationZ = spin.value },
@@ -707,15 +709,19 @@ internal fun PlayPauseControlButton(
         isPlaying -> PlayGlyph.Pause
         else -> PlayGlyph.Play
     }
-    // Paused: a solid soft-white disc with a charcoal glyph, the one strong invitation on screen.
+    // Paused: a solid soft-white disc (Cinematic) or pink frame (ASCII), the one strong invitation on screen.
     val paused = state == PlayGlyph.Play
+    val tokens = MaterialTheme.nuvio
+    val ascii = tokens.style == com.nuvio.app.core.ui.NuvioVisualStyle.ASCII
+    val pausedFill = if (ascii) tokens.colors.accent else tokens.colors.textPrimary
+    val pausedGlyph = if (ascii) Color(0xFF070708) else tokens.colors.textInverse
     val fill by animateColorAsState(
-        targetValue = if (paused) PlayerPausedFill else NuvioPanel.OverVideo,
+        targetValue = if (paused) pausedFill else tokens.surfaces.overVideo,
         animationSpec = tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.standard),
         label = "player_play_fill",
     )
     val glyphTint by animateColorAsState(
-        targetValue = if (paused) PlayerPausedGlyph else Color.White,
+        targetValue = if (paused) pausedGlyph else tokens.colors.textPrimary,
         animationSpec = tween(NuvioTokens.Motion.normalMillis, easing = NuvioTokens.Motion.standard),
         label = "player_play_tint",
     )
@@ -724,7 +730,8 @@ internal fun PlayPauseControlButton(
     Box(
         modifier = Modifier
             .nuvioPressScale(interactionSource, pressedScale = 0.9f)
-            .nuvioPanel(CircleShape, fill = fill)
+            .playerControlSurface(fill = fill)
+            .clip(playerControlShape())
             .clickable(interactionSource = interactionSource, indication = LocalIndication.current, onClick = onClick)
             .padding(metrics.playButtonPadding),
         contentAlignment = Alignment.Center,
@@ -759,8 +766,6 @@ internal fun PlayPauseControlButton(
 
 private enum class PlayGlyph { Play, Pause, Buffering }
 
-private val PlayerPausedFill = Color(0xFFF4F2F4)
-private val PlayerPausedGlyph = Color(0xFF141216)
 
 /** Lets the controls choreograph their own entrances inside the host's visibility animation. */
 internal val LocalPlayerControlsVisibility = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
@@ -813,15 +818,7 @@ private fun ProgressControls(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            Surface(
-                color = Color.Black.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.border(
-                    width = 1.dp,
-                    color = Color.White.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(24.dp),
-                ),
-            ) {
+            Box(modifier = Modifier.playerControlSurface(playerMenuShape())) {
                 Row(
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -921,15 +918,14 @@ private fun PlayerProgressTrack(
     chapters: List<PlayerChapter> = emptyList(),
     durationMs: Long = 0L,
 ) {
-    val palette = MaterialTheme.themePalette
     val inactiveTrackColors = SliderDefaults.colors(
         activeTrackColor = Color.Transparent,
         disabledActiveTrackColor = Color.Transparent,
     )
     val activeTrackColors = SliderDefaults.colors(
-        activeTrackColor = Color.White,
+        activeTrackColor = playerInk(),
         inactiveTrackColor = Color.Transparent,
-        disabledActiveTrackColor = Color.White,
+        disabledActiveTrackColor = playerInk(),
         disabledInactiveTrackColor = Color.Transparent,
     )
 
@@ -955,7 +951,7 @@ private fun PlayerProgressTrack(
         )
         SliderDefaults.Track(
             sliderState = sliderState,
-            modifier = Modifier.gradientMask(palette.accentBrush()),
+            modifier = Modifier.gradientMask(playerProgressBrush()),
             colors = activeTrackColors,
         )
     }
@@ -974,12 +970,12 @@ internal fun LockedPlayerOverlay(
 ) {
     val durationMs = playbackSnapshot.durationMs.coerceAtLeast(1L)
     val sliderColors = SliderDefaults.colors(
-        thumbColor = Color.White,
-        activeTrackColor = Color.White,
-        inactiveTrackColor = Color.White.copy(alpha = 0.28f),
-        disabledThumbColor = Color.White,
-        disabledActiveTrackColor = Color.White,
-        disabledInactiveTrackColor = Color.White.copy(alpha = 0.28f),
+        thumbColor = playerInk(),
+        activeTrackColor = playerInk(),
+        inactiveTrackColor = playerInk(0.28f),
+        disabledThumbColor = playerInk(),
+        disabledActiveTrackColor = playerInk(),
+        disabledInactiveTrackColor = playerInk(0.28f),
     )
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -992,7 +988,7 @@ internal fun LockedPlayerOverlay(
                     Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            Color.Black.copy(alpha = 0.72f),
+                            playerScrimColor().copy(alpha = 0.76f),
                         ),
                     ),
                 ),
@@ -1007,16 +1003,15 @@ internal fun LockedPlayerOverlay(
             Box(
                 modifier = Modifier
                     .size(78.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.52f))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                    .playerControlSurface()
+                    .clip(playerControlShape())
                     .clickable(onClick = onUnlock),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = stringResource(Res.string.compose_player_unlock_controls),
-                    tint = Color.White,
+                    tint = playerInk(),
                     modifier = Modifier.size(34.dp),
                 )
             }
@@ -1024,7 +1019,7 @@ internal fun LockedPlayerOverlay(
             Text(
                 text = stringResource(Res.string.compose_player_tap_to_unlock),
                 style = MaterialTheme.nuvioTypeScale.bodyMd.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White.copy(alpha = 0.92f),
+                color = playerInk(0.92f),
             )
         }
 
@@ -1070,7 +1065,7 @@ internal fun LockedPlayerOverlay(
                 Text(
                     text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime),
                     style = MaterialTheme.nuvioTypeScale.bodyMd.copy(fontSize = (metrics.timeSize.value + 2).sp),
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = playerInk(0.9f),
                     modifier = Modifier.align(Alignment.End),
                 )
             }
@@ -1085,19 +1080,19 @@ private fun TimePill(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.Black.copy(alpha = 0.5f))
-            .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+            .playerControlSurface(playerRowShape())
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         Text(
             text = text,
-            style = MaterialTheme.nuvioTypeScale.labelSm.copy(
-                fontSize = fontSize,
-                lineHeight = fontSize * 1.25f,
-                fontWeight = FontWeight.Medium,
+            style = playerTimeStyle(
+                MaterialTheme.nuvioTypeScale.labelSm.copy(
+                    fontSize = fontSize,
+                    lineHeight = fontSize * 1.25f,
+                    fontWeight = FontWeight.Medium,
+                ),
             ),
-            color = Color.White,
+            color = playerInk(),
         )
     }
 }
@@ -1121,21 +1116,21 @@ private fun PlayerActionPillButton(
             painter != null -> Icon(
                 painter = painter,
                 contentDescription = label,
-                tint = Color.White,
+                tint = playerInk(),
                 modifier = Modifier.size(18.dp),
             )
 
             icon != null -> Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = Color.White,
+                tint = playerInk(),
                 modifier = Modifier.size(18.dp),
             )
         }
         Text(
             text = label,
             style = MaterialTheme.nuvioTypeScale.labelSm,
-            color = Color.White,
+            color = playerInk(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             softWrap = false,

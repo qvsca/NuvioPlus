@@ -1,5 +1,13 @@
 package com.nuvio.app
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextMeasurer
+import com.nuvio.app.core.ui.nuvioTypeScale
+import com.nuvio.app.core.ui.isAscii
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -70,6 +78,10 @@ private fun NuvioIntro(
     modifier: Modifier = Modifier,
 ) {
     val word = rememberNuvioWordmarkLayout()
+    val ascii = MaterialTheme.isAscii
+    val palette = if (ascii) AsciiIntroPalette else CinematicIntroPalette
+    val measurer = rememberTextMeasurer(cacheSize = 64)
+    val monoStyle = MaterialTheme.nuvioTypeScale.monoLabel
     val clock = remember { Animatable(if (fullSequence) 0f else Beat.IrisStart) }
     val scope = rememberCoroutineScope()
     val finish by rememberUpdatedState(onFinished)
@@ -105,11 +117,19 @@ private fun NuvioIntro(
                 }
             },
     ) {
-        drawIntro(clock.value, word)
+        if (ascii) {
+            drawAsciiIntro(clock.value, measurer, monoStyle, palette)
+        } else {
+            drawIntro(clock.value, word, palette)
+        }
     }
 }
 
-private fun DrawScope.drawIntro(t: Float, word: TextLayoutResult) {
+private fun DrawScope.drawIntro(t: Float, word: TextLayoutResult, palette: IntroPalette) {
+    val Charcoal = palette.room
+    val Ink = palette.ink
+    val Pink = palette.light
+    val PinkBright = palette.lightBright
     val logoHeight = (size.width * 0.11f).coerceIn(36.dp.toPx(), 64.dp.toPx())
     val logoWidth = NuvioWordmark.width(word, logoHeight, this)
     val origin = Offset((size.width - logoWidth) / 2f, size.height * 0.46f - logoHeight / 2f)
@@ -132,7 +152,7 @@ private fun DrawScope.drawIntro(t: Float, word: TextLayoutResult) {
         ),
     )
 
-    // Atmosphere: a pink light that wakes with the beam and breathes behind the name.
+    // Atmosphere: a cool light that wakes with the beam and breathes behind the name.
     val glowIn = phase(t, 200f, 1300f, Decelerate)
     val glowOut = 1f - phase(t, Beat.IrisStart, Beat.IrisStart + 500f, Standard)
     val glow = glowIn * glowOut
@@ -251,13 +271,107 @@ private object Beat {
     const val Total = 3200f
 }
 
-private val Charcoal = Color(0xFF121114)
-private val Ink = Color(0xFFF4F2F4)
-private val Pink = Color(0xFFEC4C8A)
-private val PinkBright = Color(0xFFFF5FA2)
+private class IntroPalette(val room: Color, val ink: Color, val light: Color, val lightBright: Color)
+
+// Cinematic: near-black cool room, silver light. ASCII: black room, the Nuvio+ pink.
+private val CinematicIntroPalette = IntroPalette(Color(0xFF090B0E), Color(0xFFEEF1F5), Color(0xFFB9C7D9), Color(0xFFF4F8FC))
+private val AsciiIntroPalette = IntroPalette(Color(0xFF070708), Color(0xFFECEAEC), Color(0xFFF0559A), Color(0xFFFF5FA2))
 private val Emphasized: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 private val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 private val Accelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 private val Standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 // The aperture starts slowly, then gathers pace and eases out as it clears the frame.
 private val IrisOpen: Easing = CubicBezierEasing(0.7f, 0f, 0.2f, 1f)
+
+private const val AsciiWord = "nuvio+"
+private const val ScrambleGlyphs = "#%&*+=/<>|:;~01"
+private val AsciiFieldGlyphs = charArrayOf('·', '·', '+', '·', '.', ':', '*')
+
+/**
+ * The Nuvio+ ASCII opening: a pink cursor blinks, types "nuvio+" in mono while each letter decodes
+ * through a few glyphs, a field of characters gathers behind it, then the screen opens like a shutter
+ * from the centre line. Same beats and tap-to-skip as the cinematic ident.
+ */
+private fun DrawScope.drawAsciiIntro(t: Float, measurer: TextMeasurer, mono: TextStyle, palette: IntroPalette) {
+    val fontSize = (size.width * 0.085f).coerceIn(30.dp.toPx(), 56.dp.toPx())
+    val style = mono.copy(fontSize = (fontSize / density / fontScale).sp, lineHeight = (fontSize * 1.2f / density / fontScale).sp, letterSpacing = 0.sp)
+    val cell = measurer.measure("M", style)
+    val charWidth = cell.size.width.toFloat()
+    val wordWidth = charWidth * AsciiWord.length
+    val center = Offset(size.width / 2f, size.height * 0.46f)
+    val origin = Offset(center.x - wordWidth / 2f, center.y - cell.size.height / 2f)
+    val shutter = phase(t, Beat.IrisStart, Beat.Total, IrisOpen)
+
+    drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+    drawRect(palette.room)
+
+    // The field: glyphs fade in on a fixed grid around the word (deterministic, no per-frame randomness).
+    val fieldIn = phase(t, 400f, 1600f, Decelerate) * (1f - phase(t, Beat.IrisStart, Beat.IrisStart + 400f, Standard))
+    if (fieldIn > 0f) {
+        val glyphStyle = mono.copy(fontSize = 10.sp)
+        val step = 20.dp.toPx()
+        val columns = (size.width / step).toInt() + 1
+        val rows = (size.height / step).toInt() + 1
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                val hash = (row * 73856093) xor (column * 19349663)
+                if ((hash and 31) > 2) continue
+                val dy = (row * step - center.y) / size.height
+                val falloff = (1f - kotlin.math.abs(dy) * 2.6f).coerceIn(0f, 1f)
+                if (falloff <= 0f) continue
+                val glyph = AsciiFieldGlyphs[(hash ushr 5 and 0x7fffffff) % AsciiFieldGlyphs.size]
+                val tint = if (glyph == '*' || glyph == '+') palette.light else palette.ink
+                drawText(measurer.measure(glyph.toString(), glyphStyle), color = tint.copy(alpha = 0.22f * falloff * fieldIn), topLeft = Offset(column * step, row * step))
+            }
+        }
+    }
+
+    // A thin rule underlines the word as it types.
+    val rule = phase(t, 300f, 1400f, Emphasized) * (1f - phase(t, Beat.IrisStart, Beat.IrisStart + 300f, Standard))
+    if (rule > 0f) {
+        val half = wordWidth * 0.75f * rule
+        drawRect(palette.light.copy(alpha = 0.35f * rule), Offset(center.x - half, origin.y + cell.size.height + 10.dp.toPx()), Size(half * 2f, 1.dp.toPx()))
+    }
+
+    // Typing and decoding: letter i appears at 500 + i*120ms and settles after cycling scramble glyphs.
+    val recede = 1f - phase(t, Beat.IrisStart, Beat.IrisStart + 380f, Accelerate)
+    var typed = 0
+    AsciiWord.forEachIndexed { index, letter ->
+        val appear = 500f + index * 120f
+        if (t < appear) return@forEachIndexed
+        typed = index + 1
+        val settle = appear + 420f
+        val glyph = if (t >= settle) {
+            letter
+        } else {
+            ScrambleGlyphs[(((t - appear) / 60f).toInt() + index * 5) % ScrambleGlyphs.length]
+        }
+        val isPlus = letter == '+'
+        val color = when {
+            isPlus -> palette.light
+            t < settle -> palette.light.copy(alpha = 0.75f)
+            else -> palette.ink
+        }
+        drawText(measurer.measure(glyph.toString(), style), color = color.copy(alpha = color.alpha * recede), topLeft = Offset(origin.x + index * charWidth, origin.y))
+    }
+
+    // The cursor: blinks before typing, rides after the last typed letter, rests at the end.
+    val blinkOn = ((t / 260f).toInt() % 2) == 0
+    if (recede > 0f && (blinkOn || typed in 1 until AsciiWord.length)) {
+        val x = origin.x + typed * charWidth + 2.dp.toPx()
+        drawRect(palette.lightBright.copy(alpha = recede), Offset(x, origin.y + cell.size.height * 0.12f), Size(charWidth * 0.55f, cell.size.height * 0.8f))
+    }
+
+    // Shutter: the screen splits along the centre line and opens to the app.
+    if (shutter > 0f) {
+        val half = size.height * shutter * 0.62f
+        drawRect(Color.Black, Offset(0f, center.y - half), Size(size.width, half * 2f), blendMode = BlendMode.Clear)
+    }
+    drawContext.canvas.restore()
+    if (shutter in 0.001f..0.999f) {
+        val half = size.height * shutter * 0.62f
+        val edge = palette.light.copy(alpha = 0.6f * (1f - shutter))
+        drawRect(edge, Offset(0f, center.y - half), Size(size.width, 1.dp.toPx()))
+        drawRect(edge, Offset(0f, center.y + half), Size(size.width, 1.dp.toPx()))
+    }
+}

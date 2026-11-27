@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,7 +33,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
-private val SheetShape = RoundedCornerShape(NuvioTokens.Space.s28)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,10 +71,8 @@ fun NuvioModalBottomSheet(
                 Column(
                     modifier = modifier
                         .padding(NuvioTokens.Space.s10)
-                        .clip(SheetShape)
-                        .background(containerColor)
-                        .background(NuvioPanel.Tone)
-                        .border(tokens.borders.thin, SurfaceEdge, SheetShape),
+                        .nuvioGlass(tokens.shapes.sheet, tint = containerColor, elevation = if (tokens.style == NuvioVisualStyle.ASCII) 0.dp else 24.dp)
+                        .asciiFrame(arm = 12.dp),
                 ) {
                     if (showDragHandle) {
                         NuvioBottomSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
@@ -114,7 +112,7 @@ fun NuvioBottomSheetActionRow(
             .padding(horizontal = NuvioTokens.Space.s8)
             .heightIn(min = NuvioTokens.Space.s56)
             .clip(tokens.shapes.compactCard)
-            .background(if (selected) tokens.colors.accent.copy(alpha = tokens.opacity.hover) else Color.Transparent)
+            .background(if (selected) tokens.surfaces.selectedFill else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(NuvioTokens.Space.s8),
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s14),
@@ -125,13 +123,13 @@ fun NuvioBottomSheetActionRow(
                 modifier = Modifier
                     .size(NuvioTokens.Space.s36)
                     .clip(tokens.shapes.compactCard)
-                    .background(tokens.colors.accent.copy(alpha = tokens.opacity.selected)),
+                    .background(tokens.surfaces.selectedFill),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = tokens.colors.accent,
+                    tint = if (tokens.style == NuvioVisualStyle.ASCII) tokens.colors.accent else tokens.colors.textPrimary,
                     modifier = Modifier.size(NuvioTokens.Icon.md),
                 )
             }

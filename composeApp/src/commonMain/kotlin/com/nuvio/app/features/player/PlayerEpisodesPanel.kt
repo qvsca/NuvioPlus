@@ -294,15 +294,16 @@ private fun EpisodeSeasonChip(
     onClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(24.dp)
+    val colors = playerMenuColors(isSelected)
+    val shape = playerChipShape()
 
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(if (isSelected) tokens.colors.textPrimary else tokens.colors.surfaceCard)
+            .background(if (isSelected) colors.container else colors.chip)
             .border(
                 1.dp,
-                if (isSelected) Color.Transparent else tokens.colors.borderDefault,
+                if (isSelected) colors.content.copy(alpha = 0.35f) else tokens.surfaces.edgeColor,
                 shape,
             )
             .clickable(onClick = onClick)
@@ -310,7 +311,7 @@ private fun EpisodeSeasonChip(
     ) {
         Text(
             text = label,
-            color = if (isSelected) tokens.colors.textInverse else tokens.colors.textSecondary,
+            color = colors.content,
             style = MaterialTheme.typography.labelLarge,
         )
     }
@@ -325,7 +326,8 @@ private fun EpisodeRow(
     onClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = playerRowShape()
+    val rowColors = playerMenuColors(isCurrent)
     val shouldBlurArtwork = blurUnwatchedEpisodes && !isWatched
     val playingDescription = stringResource(Res.string.compose_player_playing)
     val episodeCode = when {
@@ -345,10 +347,10 @@ private fun EpisodeRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .background(tokens.colors.surfaceCard)
+            .background(if (isCurrent) rowColors.container else Color.White.copy(alpha = 0.035f))
             .then(
                 if (isCurrent) {
-                    Modifier.border(width = 2.dp, color = tokens.colors.focusRing, shape = cardShape)
+                    Modifier.border(width = 1.dp, color = rowColors.content.copy(alpha = 0.4f), shape = cardShape)
                 } else {
                     Modifier
                 },
@@ -365,7 +367,7 @@ private fun EpisodeRow(
             modifier = Modifier
                 .width(130.dp)
                 .height(90.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(playerRowShape())
                 .background(tokens.colors.surfacePopover),
         ) {
             episode.thumbnail?.let { thumbnail ->
@@ -384,10 +386,10 @@ private fun EpisodeRow(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.75f))
+                        .clip(playerChipShape())
+                        .background(playerMenuFill())
                         .padding(horizontal = 8.dp, vertical = 4.dp),
-                    color = Color.White,
+                    color = playerInk(),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -405,7 +407,7 @@ private fun EpisodeRow(
         ) {
             Text(
                 text = localizedEpisodeTitle(episode.title, episode.episode) ?: episode.title,
-                color = tokens.colors.textPrimary,
+                color = rowColors.content,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

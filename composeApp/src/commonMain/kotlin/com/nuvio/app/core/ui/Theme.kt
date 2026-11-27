@@ -20,7 +20,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.jetbrains_mono_bold
+import nuvio.composeapp.generated.resources.jetbrains_mono_medium
+import nuvio.composeapp.generated.resources.jetbrains_mono_regular
 import nuvio.composeapp.generated.resources.manrope_bold
 import nuvio.composeapp.generated.resources.manrope_extrabold
 import nuvio.composeapp.generated.resources.manrope_medium
@@ -41,36 +45,32 @@ val MaterialTheme.appTheme: AppTheme
     @ReadOnlyComposable
     get() = LocalAppTheme.current
 
-/** Nuvio+ tones: soft white and muted greys over deep charcoal; cool-grey hairlines separate. */
+/** Cinematic tones, kept for code that needs a constant outside composition. */
 internal object NuvioTone {
-    val Primary = Color(0xFFF4F2F4)
-    val Secondary = Color(0xFFA8A5AC)
-    val Muted = Color(0xFF7E7B83)
-    val Disabled = Color(0xFF57555B)
-    val Inverse = Color(0xFF141216)
-    val BorderSubtle = Color(0xFF232227)
-    val Border = Color(0xFF2C2C32)
-    val BorderStrong = Color(0xFF3A3A41)
-    /** The bright pink reserved for the few moments that should feel electric (intro, live progress). */
+    val Primary = NuvioStyles.CinematicTone.primary
+    val Secondary = NuvioStyles.CinematicTone.secondary
+    val Muted = NuvioStyles.CinematicTone.muted
+    val Inverse = NuvioStyles.CinematicTone.inverse
+    /** The bright pink reserved for Nuvio+ ASCII highlights. */
     val PinkBright = Color(0xFFFF5FA2)
 }
 
-private fun contentColorFor(background: Color): Color =
-    if (background.luminance() > 0.5f) NuvioTone.Inverse else NuvioTone.Primary
+private fun contentColorFor(background: Color, tone: NuvioToneSet): Color =
+    if (background.luminance() > 0.5f) tone.inverse else tone.primary
 
-private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false) = darkColorScheme(
+private fun buildColorScheme(palette: ThemeColorPalette, tone: NuvioToneSet, amoled: Boolean = false) = darkColorScheme(
     primary = palette.secondary,
     onPrimary = palette.onSecondary,
     primaryContainer = palette.focusBackground,
-    onPrimaryContainer = contentColorFor(palette.focusBackground),
+    onPrimaryContainer = contentColorFor(palette.focusBackground, tone),
     secondary = palette.secondaryVariant,
     onSecondary = palette.onSecondaryVariant,
     background = if (amoled) Color.Black else palette.background,
-    onBackground = NuvioTone.Primary,
+    onBackground = tone.primary,
     surface = palette.backgroundElevated,
-    onSurface = NuvioTone.Primary,
+    onSurface = tone.primary,
     surfaceVariant = palette.backgroundCard,
-    onSurfaceVariant = NuvioTone.Secondary,
+    onSurfaceVariant = tone.secondary,
     // Material defaults these to purple-tinted neutrals; menus, switches and fields would drift off-palette.
     surfaceDim = if (amoled) Color.Black else palette.background,
     surfaceBright = palette.backgroundCard,
@@ -79,8 +79,8 @@ private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false
     surfaceContainer = palette.backgroundElevated,
     surfaceContainerHigh = palette.backgroundCard,
     surfaceContainerHighest = palette.backgroundCard,
-    outline = NuvioTone.Border,
-    outlineVariant = NuvioTone.BorderSubtle,
+    outline = tone.border,
+    outlineVariant = tone.borderSubtle,
     scrim = Color.Black,
     error = Color(0xFFE5737A),
     onError = Color(0xFF1C0D0E),
@@ -95,6 +95,15 @@ internal val NuvioSans: FontFamily
         Font(Res.font.manrope_semibold, FontWeight.SemiBold, FontStyle.Normal),
         Font(Res.font.manrope_bold, FontWeight.Bold, FontStyle.Normal),
         Font(Res.font.manrope_extrabold, FontWeight.ExtraBold, FontStyle.Normal),
+    )
+
+/** JetBrains Mono, for the few decorative monospaced details (Nuvio+ ASCII frames, timecodes). */
+internal val NuvioMono: FontFamily
+    @Composable
+    get() = FontFamily(
+        Font(Res.font.jetbrains_mono_regular, FontWeight.Normal, FontStyle.Normal),
+        Font(Res.font.jetbrains_mono_medium, FontWeight.Medium, FontStyle.Normal),
+        Font(Res.font.jetbrains_mono_bold, FontWeight.Bold, FontStyle.Normal),
     )
 
 @Composable
@@ -140,10 +149,16 @@ private val NuvioTypeTokens: NuvioTypeScale
         // Film titles: Bold, tightened as they grow, so a name sits on the artwork like a title card.
         displaySm = manrope(NuvioTokens.Type.displaySm, NuvioTokens.LineHeight.displaySm, FontWeight.Bold, NuvioTokens.LetterSpacing.titleCard),
         displayMd = manrope(NuvioTokens.Type.displayMd, NuvioTokens.LineHeight.displayMd, FontWeight.Bold, NuvioTokens.LetterSpacing.titleCardLarge),
+        monoLabel = TextStyle(fontFamily = NuvioMono, fontSize = NuvioTokens.Type.labelSm, lineHeight = NuvioTokens.LineHeight.labelSm, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
+        monoCaption = TextStyle(fontFamily = NuvioMono, fontSize = NuvioTokens.Type.labelXs, lineHeight = NuvioTokens.LineHeight.labelXs, fontWeight = FontWeight.Normal, letterSpacing = 0.6.sp),
     )
 
 private val NuvioRippleConfiguration = RippleConfiguration(
     color = NuvioTone.Primary,
+)
+
+private val AsciiRippleConfiguration = RippleConfiguration(
+    color = NuvioStyles.AsciiPalette.secondary,
 )
 
 @Composable
@@ -152,14 +167,26 @@ fun NuvioTheme(
     appTheme: AppTheme = AppTheme.WHITE,
     amoled: Boolean = false,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
+    visualStyle: NuvioVisualStyle = NuvioVisualStyle.CINEMATIC,
     content: @Composable () -> Unit,
 ) {
-    val palette = remember(appTheme, customThemeColors) {
-        ThemeColors.getColorPalette(appTheme, customThemeColors)
+    val palette = remember(appTheme, customThemeColors, visualStyle) {
+        NuvioStyles.palette(visualStyle, ThemeColors.getColorPalette(appTheme, customThemeColors))
     }
-    val colorScheme = buildColorScheme(palette, amoled = amoled)
-    val tokens = defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme)
+    val tone = NuvioStyles.tone(visualStyle)
+    val colorScheme = remember(palette, tone, amoled) { buildColorScheme(palette, tone, amoled = amoled) }
+    val tokens = remember(palette, amoled, colorScheme, visualStyle) {
+        defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme, style = visualStyle)
+    }
 
+    // Fonts resolve in composition; the derived styles are remembered so a theme recomposition
+    // never hands every Text a new Typography instance.
+    val sans = NuvioSans
+    val mono = NuvioMono
+    val typeScale = NuvioTypeTokens
+    val typography = NuvioTypography
+    val stableTypeScale = remember(sans, mono) { typeScale }
+    val stableTypography = remember(sans) { typography }
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides Density(
@@ -167,14 +194,15 @@ fun NuvioTheme(
             fontScale = 1f,
         ),
         LocalNuvioThemeTokens provides tokens,
-        LocalNuvioTypeScale provides NuvioTypeTokens,
-        LocalRippleConfiguration provides NuvioRippleConfiguration,
+        LocalNuvioTypeScale provides stableTypeScale,
+        LocalRippleConfiguration provides if (visualStyle == NuvioVisualStyle.ASCII) AsciiRippleConfiguration else NuvioRippleConfiguration,
+        LocalNuvioVisualStyle provides visualStyle,
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = NuvioTypography,
+            typography = stableTypography,
         ) {
             SkeletonAnimationProvider(content = content)
         }

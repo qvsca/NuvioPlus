@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -73,7 +74,7 @@ internal fun StreamInfoOverlay(
                             text = addonName,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = playerInk(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -173,14 +174,14 @@ private fun StreamInfoSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Column {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White.copy(alpha = 0.5f),
-        )
-        Spacer(Modifier.height(4.dp))
+    Column(
+        modifier = Modifier
+            .widthIn(max = 640.dp)
+            .playerMenuSurface()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+    ) {
+        PlayerMenuTitle(text = title)
+        Spacer(Modifier.height(8.dp))
         content()
     }
 }
@@ -206,12 +207,12 @@ private fun StreamInfoItem(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.5f),
+            color = playerInk(0.5f),
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            style = playerTimeStyle(MaterialTheme.typography.titleMedium),
+            color = playerInk(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -226,7 +227,7 @@ private fun StreamInfoSecondaryText(
     Text(
         text = text.replace("\n", " · "),
         style = MaterialTheme.typography.bodyMedium,
-        color = Color.White.copy(alpha = 0.7f),
+        color = playerInk(0.7f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

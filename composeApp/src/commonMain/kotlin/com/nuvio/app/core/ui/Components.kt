@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -82,15 +83,17 @@ fun NuvioScreen(
     horizontalPadding: Dp = MaterialTheme.nuvio.spacing.screenHorizontal,
     topPadding: Dp? = null,
     listState: LazyListState = rememberLazyListState(),
+    atmosphere: NuvioAtmosphere = NuvioAtmosphere.Plain,
     content: LazyListScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    CompositionLocalProvider(LocalNuvioAtmosphere provides atmosphere) {
     LazyColumn(
         state = listState,
         modifier = modifier
             .fillMaxSize()
-            .background(tokens.colors.background),
+            .nuvioBackground(atmosphere),
         contentPadding = PaddingValues(
             start = horizontalPadding,
             top = topPadding ?: tokens.spacing.screenTop + statusBarTop + nuvioPlatformExtraTopPadding,
@@ -100,6 +103,7 @@ fun NuvioScreen(
         verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap),
         content = content,
     )
+    }
 }
 
 internal fun Modifier.nuvioConsumePointerEvents(): Modifier =
@@ -169,7 +173,7 @@ fun NuvioScreenHeader(
         Row(
             modifier = Modifier
                 .matchParentSize()
-                .background(tokens.colors.background)
+                .nuvioBackgroundSlice()
                 .nuvioConsumePointerEvents(),
         ) {}
         Row(
@@ -199,13 +203,31 @@ fun NuvioScreenHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "screen_header_title",
                 ) { currentTitle ->
-                    Text(
-                        text = currentTitle,
-                        modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = tokens.colors.textPrimary,
-                        textAlign = TextAlign.Start,
-                    )
+                    if (!MaterialTheme.isAscii) {
+                        Text(
+                            text = currentTitle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.displayLarge,
+                            color = tokens.colors.textPrimary,
+                            textAlign = TextAlign.Start,
+                        )
+                    } else Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = currentTitle,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.displayLarge,
+                            color = tokens.colors.textPrimary,
+                            textAlign = TextAlign.Start,
+                        )
+                        // ASCII: a pink prompt underscore closes the page title.
+                        run {
+                            Text(
+                                text = "_",
+                                style = MaterialTheme.typography.displayLarge.merge(MaterialTheme.nuvioTypeScale.monoLabel).copy(fontSize = MaterialTheme.typography.displayLarge.fontSize),
+                                color = tokens.colors.accent,
+                            )
+                        }
+                    }
                 }
             }
             Row(

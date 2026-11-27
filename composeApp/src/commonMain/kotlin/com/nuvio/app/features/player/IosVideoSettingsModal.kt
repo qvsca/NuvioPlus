@@ -212,7 +212,7 @@ private fun PictureSlider(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            Text(text = value.toString(), color = MaterialTheme.colorScheme.primary)
+            Text(text = value.toString(), color = playerMenuColors(true).content, style = playerTimeStyle(MaterialTheme.typography.bodyMedium))
         }
         Slider(
             value = value.toFloat(),
@@ -233,24 +233,17 @@ private fun <T> OptionGroup(
     onSelect: (T) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = title,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold,
-        )
+        PlayerMenuTitle(text = title)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             options.forEach { option ->
                 val isSelected = option == selected
+                val rowColors = playerMenuColors(isSelected)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelect(option) },
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                    },
-                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) rowColors.container else rowColors.chip,
+                    shape = playerRowShape(),
                 ) {
                     Row(
                         modifier = Modifier
@@ -259,23 +252,19 @@ private fun <T> OptionGroup(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = label(option), color = MaterialTheme.colorScheme.onSurface)
+                            Text(text = label(option), color = rowColors.content)
                             val subtitle = description?.invoke(option)
                             if (!subtitle.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = subtitle,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = rowColors.secondary,
                                     fontSize = 12.sp,
                                 )
                             }
                         }
                         if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
+                            PlayerSelectionMark()
                         }
                     }
                 }

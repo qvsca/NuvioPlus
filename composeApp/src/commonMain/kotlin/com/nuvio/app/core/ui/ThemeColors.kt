@@ -11,9 +11,9 @@ data class ThemeColorPalette(
     val onSecondaryVariant: Color = Color.White,
     val focusRing: Color,
     val focusBackground: Color,
-    val background: Color = Color(0xFF121114),
-    val backgroundElevated: Color = Color(0xFF19181C),
-    val backgroundCard: Color = Color(0xFF212024),
+    val background: Color = Color(0xFF0B0D10),
+    val backgroundElevated: Color = Color(0xFF13161B),
+    val backgroundCard: Color = Color(0xFF1A1E24),
 )
 
 object ThemeColors {
@@ -100,8 +100,8 @@ object ThemeColors {
         nativeAccentHex = "#E53935",
         focusRing = Color(0xFFFF5252),
         focusBackground = Color(0xFF3D1A1A),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
+        background = Color(0xFF0B0D10),
+        backgroundElevated = Color(0xFF13161B),
         backgroundCard = Color(0xFF241A1A),
     )
 
@@ -111,8 +111,8 @@ object ThemeColors {
         nativeAccentHex = "#1E88E5",
         focusRing = Color(0xFF42A5F5),
         focusBackground = Color(0xFF1A2D3D),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
+        background = Color(0xFF0B0D10),
+        backgroundElevated = Color(0xFF13161B),
         backgroundCard = Color(0xFF1A1F24),
     )
 
@@ -122,8 +122,8 @@ object ThemeColors {
         nativeAccentHex = "#8E24AA",
         focusRing = Color(0xFFAB47BC),
         focusBackground = Color(0xFF2D1A3D),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
+        background = Color(0xFF0B0D10),
+        backgroundElevated = Color(0xFF13161B),
         backgroundCard = Color(0xFF1F1A24),
     )
 
@@ -133,8 +133,8 @@ object ThemeColors {
         nativeAccentHex = "#43A047",
         focusRing = Color(0xFF66BB6A),
         focusBackground = Color(0xFF1A3D1E),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
+        background = Color(0xFF0B0D10),
+        backgroundElevated = Color(0xFF13161B),
         backgroundCard = Color(0xFF1A241A),
     )
 
@@ -155,24 +155,24 @@ object ThemeColors {
         nativeAccentHex = "#D81B60",
         focusRing = Color(0xFFEC407A),
         focusBackground = Color(0xFF3D1A2D),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
+        background = Color(0xFF0B0D10),
+        backgroundElevated = Color(0xFF13161B),
         backgroundCard = Color(0xFF241A1F),
     )
 
-    // Nuvio+ default: deep charcoal layers with pink as the one accent, used sparingly.
+    // Nuvio+ Cinematic default: near-black cool layers, a desaturated silver-blue accent used sparingly.
     val White = ThemeColorPalette(
-        secondary = Color(0xFFEC4C8A),
-        secondaryVariant = Color(0xFFC9346F),
-        accentGradient = listOf(Color(0xFFFF6FAE), Color(0xFFEC4C8A), Color(0xFFC9346F)),
-        nativeAccentHex = "#EC4C8A",
-        onSecondary = Color.White,
+        secondary = Color(0xFFB9C7D9),
+        secondaryVariant = Color(0xFF8495AD),
+        accentGradient = listOf(Color(0xFFDDE5EF), Color(0xFFB9C7D9), Color(0xFF8495AD)),
+        nativeAccentHex = "#B9C7D9",
+        onSecondary = Color(0xFF0B0E12),
         onSecondaryVariant = Color.White,
-        focusRing = Color(0xFFFF8DC0),
-        focusBackground = Color(0xFF3A1C2A),
-        background = Color(0xFF121114),
-        backgroundElevated = Color(0xFF19181C),
-        backgroundCard = Color(0xFF212024),
+        focusRing = Color(0xFFDDE5EF),
+        focusBackground = Color(0xFF1D2530),
+        background = Color(0xFF090B0E),
+        backgroundElevated = Color(0xFF101318),
+        backgroundCard = Color(0xFF161A20),
     )
 
     fun getColorPalette(

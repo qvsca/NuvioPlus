@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
@@ -28,14 +29,14 @@ internal fun DrawScope.drawJellyGlow(frame: JellyFrame, color: Color) {
     )
 }
 
-internal fun DrawScope.jellyPillPath(frame: JellyFrame, count: Int): Path {
+internal fun DrawScope.jellyPillPath(frame: JellyFrame, count: Int, cornerRadiusPx: Float? = null): Path {
     val inset = 4.dp.toPx()
     val tabWidth = (size.width - 2 * inset) / count
     val itemHeight = size.height - 2 * inset
     val centerX = inset + (frame.position + 0.5f) * tabWidth
     val halfWidth = tabWidth * frame.pillScaleX / 2
     val halfHeight = itemHeight * frame.pillScaleY / 2
-    val radius = min(tabWidth, itemHeight) / 2
+    val radius = cornerRadiusPx ?: (min(tabWidth, itemHeight) / 2)
     return Path().apply {
         addRoundRect(
             RoundRect(
@@ -54,9 +55,12 @@ internal fun DrawScope.drawJellyPill(
     count: Int,
     surfaceColor: Color,
     glowColor: Color,
+    strokeColor: Color = Color.Transparent,
+    cornerRadiusPx: Float? = null,
     content: () -> Unit,
 ) {
-    clipPath(jellyPillPath(frame, count)) {
+    val path = jellyPillPath(frame, count, cornerRadiusPx)
+    clipPath(path) {
         drawRect(
             color = surfaceColor,
             topLeft = Offset(-48.dp.toPx(), -16.dp.toPx()),
@@ -64,5 +68,8 @@ internal fun DrawScope.drawJellyPill(
         )
         drawJellyGlow(frame, glowColor)
         content()
+    }
+    if (strokeColor.alpha > 0f) {
+        drawPath(path, strokeColor, style = Stroke(width = 1.dp.toPx()))
     }
 }
